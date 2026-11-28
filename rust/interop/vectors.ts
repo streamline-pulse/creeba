@@ -1,0 +1,285 @@
+import { encodeFrame } from "../../packages/core/src/codec.ts";
+import {
+  HybridLogicalClock,
+  MemoryOpStore,
+  MemoryProjection,
+  OpLog,
+  compact,
+  compareHlc,
+  type Hlc,
+  type Op,
+  type RecordInput,
+} from "../../packages/oplog/src/index.ts";
+
+/**
+ * Golden vectors of the wire contract, produced by the TypeScript packages.
+ * The Rust crates must reproduce every expected value; regenerating them must
+ * leave `vectors.json` unchanged, or the TypeScript side changed the contract.
+ * Bytes inside values are written `{"$hex": "..."}`.
+ */
+
+const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
+
+function tagged(value: unknown): unknown {
+  if (value instanceof Uint8Array) return { $hex: hex(value) };
+  if (Array.isArray(value)) return value.map(tagged);
+  if (value && typeof value === "object")
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, tagged(v)]));
+  return value;
+}
+
+function codecCases() {
+  const values: [string, unknown][] = [
+    ["empty object", {}],
+    ["hello without metadata", { kind: "hello", userId: "u-1" }],
+    ["hello with metadata", { kind: "hello", userId: "u-1", metadata: { name: "Awa", roles: ["agent"] } }],
+    ["data with an op batch", { kind: "data", payload: { t: "ops", n: [1, 2], s: "é" } }],
+    ["unicode and escapes", { text: "ligne\n\t\"cité\" \\ \u0001   😀 中文" }],
+    ["numbers", { int: 42, neg: -7, big: 9007199254740991, half: 1.5, tenth: 0.1, zero: 0 }],
+    ["nulls and booleans", { a: null, b: true, c: false, d: [null, true] }],
+    ["a user object that looks like a marker stays JSON", { $bin: 0 }],
+    ["key order is kept", { z: 1, a: 2, m: { y: 1, b: 2 } }],
+    [
+      "bytes travel as attachments",
+      {
+        kind: "data",
+        payload: {
+          chunk: new Uint8Array([0, 1, 2, 255]),
+          nested: [{ part: new Uint8Array(Buffer.from("bonjour")) }],
+          empty: new Uint8Array(0),
+          label: "x",
+        },
+      },
+    ],
+    ["bytes at the root of a payload", { kind: "data", payload: new Uint8Array([9, 8, 7]) }],
+    ["several attachments in order", [new Uint8Array([1]), { b: new Uint8Array([2, 2]) }, new Uint8Array([3, 3, 3])]],
+  ];
+  return values.map(([name, value]) => ({
+    name,
+    value: tagged(value),
+    frame: hex(encodeFrame(value)),
+  }));
+}
+
+function hlcCases() {
+  const steps: ({ tick: number } | { receive: Hlc; now: number })[] = [
+    { tick: 1000 },
+    { tick: 1000 },
+    { tick: 999 },
+    { tick: 1005 },
+    { receive: { wall: 1005, counter: 7 }, now: 1000 },
+    { receive: { wall: 2000, counter: 3 }, now: 1500 },
+    { receive: { wall: 1000, counter: 50 }, now: 2000 },
+    { receive: { wall: 1000, counter: 0 }, now: 3000 },
+    { tick: 2500 },
+  ];
+  const clock = new HybridLogicalClock();
+  return steps.map((step) => ({
+    ...step,
+    expect: "tick" in step ? clock.tick(step.tick) : clock.receive(step.receive, step.now),
+  }));
+}
+
+function compareCases() {
+  const pairs: [Hlc, Hlc, string, string][] = [
+    [{ wall: 1, counter: 0 }, { wall: 2, counter: 0 }, "a", "a"],
+    [{ wall: 2, counter: 1 }, { wall: 2, counter: 0 }, "a", "b"],
+    [{ wall: 2, counter: 1 }, { wall: 2, counter: 1 }, "a", "b"],
+    [{ wall: 2, counter: 1 }, { wall: 2, counter: 1 }, "b", "a"],
+    [{ wall: 2, counter: 1 }, { wall: 2, counter: 1 }, "same", "same"],
+    [{ wall: 2, counter: 1 }, { wall: 2, counter: 1 }, "￿", "😀"],
+  ];
+  return pairs.map(([a, b, aNode, bNode]) => ({ a, b, aNode, bNode, expect: compareHlc(a, b, aNode, bNode) }));
+}
+
+type Step =
+  | { node: string; now: number; record: RecordInput; expect: Op }
+  | { node: string; now: number; apply: Op; expect: boolean };
+
+interface Node {
+  oplog: OpLog;
+  store: MemoryOpStore;
+  projection: MemoryProjection;
+  now: number;
+  nextId: string;
+}
+
+async function scenario(
+  name: string,
+  nodeIds: string[],
+  script: (run: {
+    record: (node: string, now: number, input: RecordInput) => Promise<Op>;
+    apply: (node: string, now: number, op: Op) => Promise<boolean>;
+  }) => Promise<void>,
+) {
+  let seq = 0;
+  const nodes = new Map<string, Node>();
+  for (const id of nodeIds) {
+    const node = { store: new MemoryOpStore(), projection: new MemoryProjection(), now: 0, nextId: "" } as Node;
+    node.oplog = new OpLog(node.store, id, {
+      newId: () => `${name.replace(/\W+/g, "-")}-${++seq}`,
+      now: () => node.now,
+      onLocalOp: (op) => {
+        if (op.kind === "delete") void node.projection.remove(op.entity, op.entityId);
+        else void node.projection.upsert(op.entity, op.entityId, op.fields);
+      },
+    });
+    await node.oplog.init();
+    nodes.set(id, node);
+  }
+  const steps: Step[] = [];
+  await script({
+    record: async (id, now, input) => {
+      const node = nodes.get(id)!;
+      node.now = now;
+      const op = await node.oplog.record(input);
+      steps.push({ node: id, now, record: input, expect: JSON.parse(JSON.stringify(op)) });
+      return op;
+    },
+    apply: async (id, now, op) => {
+      const node = nodes.get(id)!;
+      node.now = now;
+      const applied = await node.oplog.applyRemote(op, node.projection);
+      steps.push({ node: id, now, apply: JSON.parse(JSON.stringify(op)), expect: applied });
+      return applied;
+    },
+  });
+  const finals: Record<string, unknown> = {};
+  for (const [id, node] of nodes) {
+    finals[id] = {
+      tables: Object.fromEntries([...node.projection.tables].map(([e, rows]) => [e, Object.fromEntries(rows)])),
+      journal: (await node.store.list()).map((op) => op.id),
+      clock: await node.store.loadClock(),
+    };
+  }
+  return { name, nodes: nodeIds, steps, finals };
+}
+
+const upsert = (entityId: string, fields: Record<string, unknown>, entity = "Projects"): RecordInput => ({
+  entity,
+  entityId,
+  kind: "upsert",
+  fields,
+});
+const remove = (entityId: string, entity = "Projects"): RecordInput => ({ entity, entityId, kind: "delete" });
+
+function prng(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
+}
+
+async function scenarios() {
+  const list = [];
+  list.push(
+    await scenario("lww on one field", ["a", "b"], async ({ record, apply }) => {
+      const x = await record("a", 1000, upsert("p1", { name: "depuis-a" }));
+      const y = await record("b", 1500, upsert("p1", { name: "depuis-b" }));
+      await apply("b", 1600, x);
+      await apply("a", 1600, y);
+      await apply("a", 1700, y);
+    }),
+  );
+  list.push(
+    await scenario("distinct fields merge", ["a", "b"], async ({ record, apply }) => {
+      const base = await record("a", 1000, upsert("p1", { name: "Alpha" }));
+      await apply("b", 1000, base);
+      const x = await record("a", 1001, upsert("p1", { name: "renommé-par-a" }));
+      const y = await record("b", 1001, upsert("p1", { note: "annoté-par-b" }));
+      await apply("b", 1002, x);
+      await apply("a", 1002, y);
+    }),
+  );
+  list.push(
+    await scenario("a delete is not resurrected by an older write", ["a", "b"], async ({ record, apply }) => {
+      const base = await record("a", 1000, upsert("p1", { name: "Alpha" }));
+      await apply("b", 1000, base);
+      const late = await record("b", 1001, upsert("p1", { name: "modifié-par-b" }));
+      const gone = await record("a", 2000, remove("p1"));
+      await apply("b", 2001, gone);
+      await apply("a", 2001, late);
+      await apply("b", 2002, gone);
+    }),
+  );
+  list.push(
+    await scenario("equal clocks break ties on the node id", ["a", "b"], async ({ record, apply }) => {
+      const x = await record("a", 1000, upsert("p1", { name: "a", tag: 1 }));
+      const y = await record("b", 1000, upsert("p1", { name: "b" }));
+      await apply("a", 1000, y);
+      await apply("b", 1000, x);
+    }),
+  );
+  list.push(
+    await scenario("actor and org ids travel with the op", ["a", "b"], async ({ record, apply }) => {
+      const x = await record("a", 1000, {
+        ...upsert("p1", { name: "x", nested: { deep: [1, { k: "v" }] } }),
+        actorId: "user-1",
+        orgId: "org-9",
+      });
+      await apply("b", 1000, x);
+    }),
+  );
+  list.push(
+    await scenario("random gossip between three nodes", ["a", "b", "c"], async ({ record, apply }) => {
+      const random = prng(20261128);
+      const ids = ["a", "b", "c"];
+      const sent: Op[] = [];
+      let now = 1000;
+      for (let i = 0; i < 80; i++) {
+        now += Math.floor(random() * 3);
+        const node = ids[Math.floor(random() * 3)]!;
+        if (sent.length === 0 || random() < 0.45) {
+          const row = `p${Math.floor(random() * 4)}`;
+          const input =
+            random() < 0.15
+              ? remove(row)
+              : upsert(row, { [["name", "note", "size"][Math.floor(random() * 3)]!]: `${node}-${i}` });
+          sent.push(await record(node, now, input));
+        } else {
+          await apply(node, now, sent[Math.floor(random() * sent.length)]!);
+        }
+      }
+      for (const node of ids) for (const op of sent) await apply(node, now + 1, op);
+    }),
+  );
+  return list;
+}
+
+async function compactionCases(fromScenarios: { name: string; steps: Step[] }[]) {
+  const cases = [];
+  for (const s of fromScenarios) {
+    const ops = s.steps.filter((step): step is Extract<Step, { record: RecordInput }> => "record" in step).map((step) => step.expect);
+    const middle = ops[Math.floor(ops.length / 2)]?.hlc;
+    for (const before of [undefined, middle]) {
+      const result = compact(ops, before ? { before } : {});
+      cases.push({
+        name: `${s.name}${before ? " (before)" : ""}`,
+        ops,
+        before: before ?? null,
+        keep: result.keep.map((op) => op.id),
+        drop: result.drop.map((op) => op.id),
+      });
+    }
+  }
+  return cases;
+}
+
+export async function buildVectors() {
+  const convergence = await scenarios();
+  return {
+    contract: "creeba wire 1",
+    codec: codecCases(),
+    hlc: hlcCases(),
+    compare: compareCases(),
+    convergence,
+    compaction: await compactionCases(convergence),
+  };
+}
+
+if (import.meta.main) {
+  const path = new URL("./vectors.json", import.meta.url);
+  await Bun.write(path, JSON.stringify(await buildVectors(), null, 2) + "\n");
+  console.log(`wrote ${path.pathname}`);
+}

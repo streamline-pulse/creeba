@@ -1,0 +1,16 @@
+[package]
+name = "creeba-oplog"
+description = "Portable Creeba op-log: hybrid logical clock, operation journal, field-level LWW convergence and compaction"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+indexmap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

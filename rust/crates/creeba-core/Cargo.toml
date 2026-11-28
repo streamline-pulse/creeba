@@ -1,0 +1,15 @@
+[package]
+name = "creeba-core"
+description = "Portable Creeba P2P core: presence, peers and routing of opaque payloads over a pluggable transport"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+indexmap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true

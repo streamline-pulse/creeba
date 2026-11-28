@@ -1,0 +1,7027 @@
+{
+  "contract": "creeba wire 1",
+  "codec": [
+    {
+      "name": "empty object",
+      "value": {},
+      "frame": "7b7d"
+    },
+    {
+      "name": "hello without metadata",
+      "value": {
+        "kind": "hello",
+        "userId": "u-1"
+      },
+      "frame": "7b226b696e64223a2268656c6c6f222c22757365724964223a22752d31227d"
+    },
+    {
+      "name": "hello with metadata",
+      "value": {
+        "kind": "hello",
+        "userId": "u-1",
+        "metadata": {
+          "name": "Awa",
+          "roles": [
+            "agent"
+          ]
+        }
+      },
+      "frame": "7b226b696e64223a2268656c6c6f222c22757365724964223a22752d31222c226d65746164617461223a7b226e616d65223a22417761222c22726f6c6573223a5b226167656e74225d7d7d"
+    },
+    {
+      "name": "data with an op batch",
+      "value": {
+        "kind": "data",
+        "payload": {
+          "t": "ops",
+          "n": [
+            1,
+            2
+          ],
+          "s": "é"
+        }
+      },
+      "frame": "7b226b696e64223a2264617461222c227061796c6f6164223a7b2274223a226f7073222c226e223a5b312c325d2c2273223a22c3a9227d7d"
+    },
+    {
+      "name": "unicode and escapes",
+      "value": {
+        "text": "ligne\n\t\"cité\" \\ \u0001   😀 中文"
+      },
+      "frame": "7b2274657874223a226c69676e655c6e5c745c22636974c3a95c22205c5c205c753030303120e280a820f09f988020e4b8ade69687227d"
+    },
+    {
+      "name": "numbers",
+      "value": {
+        "int": 42,
+        "neg": -7,
+        "big": 9007199254740991,
+        "half": 1.5,
+        "tenth": 0.1,
+        "zero": 0
+      },
+      "frame": "7b22696e74223a34322c226e6567223a2d372c22626967223a393030373139393235343734303939312c2268616c66223a312e352c2274656e7468223a302e312c227a65726f223a307d"
+    },
+    {
+      "name": "nulls and booleans",
+      "value": {
+        "a": null,
+        "b": true,
+        "c": false,
+        "d": [
+          null,
+          true
+        ]
+      },
+      "frame": "7b2261223a6e756c6c2c2262223a747275652c2263223a66616c73652c2264223a5b6e756c6c2c747275655d7d"
+    },
+    {
+      "name": "a user object that looks like a marker stays JSON",
+      "value": {
+        "$bin": 0
+      },
+      "frame": "7b222462696e223a307d"
+    },
+    {
+      "name": "key order is kept",
+      "value": {
+        "z": 1,
+        "a": 2,
+        "m": {
+          "y": 1,
+          "b": 2
+        }
+      },
+      "frame": "7b227a223a312c2261223a322c226d223a7b2279223a312c2262223a327d7d"
+    },
+    {
+      "name": "bytes travel as attachments",
+      "value": {
+        "kind": "data",
+        "payload": {
+          "chunk": {
+            "$hex": "000102ff"
+          },
+          "nested": [
+            {
+              "part": {
+                "$hex": "626f6e6a6f7572"
+              }
+            }
+          ],
+          "empty": {
+            "$hex": ""
+          },
+          "label": "x"
+        }
+      },
+      "frame": "010000006c7b226b696e64223a2264617461222c227061796c6f6164223a7b226368756e6b223a7b222462696e223a307d2c226e6573746564223a5b7b2270617274223a7b222462696e223a317d7d5d2c22656d707479223a7b222462696e223a327d2c226c6162656c223a2278227d7d0000000300000004000102ff00000007626f6e6a6f757200000000"
+    },
+    {
+      "name": "bytes at the root of a payload",
+      "value": {
+        "kind": "data",
+        "payload": {
+          "$hex": "090807"
+        }
+      },
+      "frame": "01000000247b226b696e64223a2264617461222c227061796c6f6164223a7b222462696e223a307d7d0000000100000003090807"
+    },
+    {
+      "name": "several attachments in order",
+      "value": [
+        {
+          "$hex": "01"
+        },
+        {
+          "b": {
+            "$hex": "0202"
+          }
+        },
+        {
+          "$hex": "030303"
+        }
+      ],
+      "frame": "01000000285b7b222462696e223a307d2c7b2262223a7b222462696e223a317d7d2c7b222462696e223a327d5d00000003000000010100000002020200000003030303"
+    }
+  ],
+  "hlc": [
+    {
+      "tick": 1000,
+      "expect": {
+        "wall": 1000,
+        "counter": 0
+      }
+    },
+    {
+      "tick": 1000,
+      "expect": {
+        "wall": 1000,
+        "counter": 1
+      }
+    },
+    {
+      "tick": 999,
+      "expect": {
+        "wall": 1000,
+        "counter": 2
+      }
+    },
+    {
+      "tick": 1005,
+      "expect": {
+        "wall": 1005,
+        "counter": 0
+      }
+    },
+    {
+      "receive": {
+        "wall": 1005,
+        "counter": 7
+      },
+      "now": 1000,
+      "expect": {
+        "wall": 1005,
+        "counter": 8
+      }
+    },
+    {
+      "receive": {
+        "wall": 2000,
+        "counter": 3
+      },
+      "now": 1500,
+      "expect": {
+        "wall": 2000,
+        "counter": 4
+      }
+    },
+    {
+      "receive": {
+        "wall": 1000,
+        "counter": 50
+      },
+      "now": 2000,
+      "expect": {
+        "wall": 2000,
+        "counter": 5
+      }
+    },
+    {
+      "receive": {
+        "wall": 1000,
+        "counter": 0
+      },
+      "now": 3000,
+      "expect": {
+        "wall": 3000,
+        "counter": 0
+      }
+    },
+    {
+      "tick": 2500,
+      "expect": {
+        "wall": 3000,
+        "counter": 1
+      }
+    }
+  ],
+  "compare": [
+    {
+      "a": {
+        "wall": 1,
+        "counter": 0
+      },
+      "b": {
+        "wall": 2,
+        "counter": 0
+      },
+      "aNode": "a",
+      "bNode": "a",
+      "expect": -1
+    },
+    {
+      "a": {
+        "wall": 2,
+        "counter": 1
+      },
+      "b": {
+        "wall": 2,
+        "counter": 0
+      },
+      "aNode": "a",
+      "bNode": "b",
+      "expect": 1
+    },
+    {
+      "a": {
+        "wall": 2,
+        "counter": 1
+      },
+      "b": {
+        "wall": 2,
+        "counter": 1
+      },
+      "aNode": "a",
+      "bNode": "b",
+      "expect": -1
+    },
+    {
+      "a": {
+        "wall": 2,
+        "counter": 1
+      },
+      "b": {
+        "wall": 2,
+        "counter": 1
+      },
+      "aNode": "b",
+      "bNode": "a",
+      "expect": 1
+    },
+    {
+      "a": {
+        "wall": 2,
+        "counter": 1
+      },
+      "b": {
+        "wall": 2,
+        "counter": 1
+      },
+      "aNode": "same",
+      "bNode": "same",
+      "expect": 0
+    },
+    {
+      "a": {
+        "wall": 2,
+        "counter": 1
+      },
+      "b": {
+        "wall": 2,
+        "counter": 1
+      },
+      "aNode": "￿",
+      "bNode": "😀",
+      "expect": 1
+    }
+  ],
+  "convergence": [
+    {
+      "name": "lww on one field",
+      "nodes": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        {
+          "node": "a",
+          "now": 1000,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "depuis-a"
+            }
+          },
+          "expect": {
+            "id": "lww-on-one-field-1",
+            "hlc": {
+              "wall": 1000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "depuis-a"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1500,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "depuis-b"
+            }
+          },
+          "expect": {
+            "id": "lww-on-one-field-2",
+            "hlc": {
+              "wall": 1500,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "depuis-b"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1600,
+          "apply": {
+            "id": "lww-on-one-field-1",
+            "hlc": {
+              "wall": 1000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "depuis-a"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1600,
+          "apply": {
+            "id": "lww-on-one-field-2",
+            "hlc": {
+              "wall": 1500,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "depuis-b"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "a",
+          "now": 1700,
+          "apply": {
+            "id": "lww-on-one-field-2",
+            "hlc": {
+              "wall": 1500,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "depuis-b"
+            }
+          },
+          "expect": false
+        }
+      ],
+      "finals": {
+        "a": {
+          "tables": {
+            "Projects": {
+              "p1": {
+                "name": "depuis-b"
+              }
+            }
+          },
+          "journal": [
+            "lww-on-one-field-1",
+            "lww-on-one-field-2"
+          ],
+          "clock": {
+            "wall": 1700,
+            "counter": 0
+          }
+        },
+        "b": {
+          "tables": {
+            "Projects": {
+              "p1": {
+                "name": "depuis-b"
+              }
+            }
+          },
+          "journal": [
+            "lww-on-one-field-2"
+          ],
+          "clock": {
+            "wall": 1600,
+            "counter": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "distinct fields merge",
+      "nodes": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        {
+          "node": "a",
+          "now": 1000,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "Alpha"
+            }
+          },
+          "expect": {
+            "id": "distinct-fields-merge-1",
+            "hlc": {
+              "wall": 1000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "Alpha"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1000,
+          "apply": {
+            "id": "distinct-fields-merge-1",
+            "hlc": {
+              "wall": 1000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "Alpha"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "a",
+          "now": 1001,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "renommé-par-a"
+            }
+          },
+          "expect": {
+            "id": "distinct-fields-merge-2",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "renommé-par-a"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1001,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "annoté-par-b"
+            }
+          },
+          "expect": {
+            "id": "distinct-fields-merge-3",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "annoté-par-b"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1002,
+          "apply": {
+            "id": "distinct-fields-merge-2",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "renommé-par-a"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "a",
+          "now": 1002,
+          "apply": {
+            "id": "distinct-fields-merge-3",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "annoté-par-b"
+            }
+          },
+          "expect": true
+        }
+      ],
+      "finals": {
+        "a": {
+          "tables": {
+            "Projects": {
+              "p1": {
+                "name": "renommé-par-a",
+                "note": "annoté-par-b"
+              }
+            }
+          },
+          "journal": [
+            "distinct-fields-merge-1",
+            "distinct-fields-merge-2",
+            "distinct-fields-merge-3"
+          ],
+          "clock": {
+            "wall": 1002,
+            "counter": 0
+          }
+        },
+        "b": {
+          "tables": {
+            "Projects": {
+              "p1": {
+                "name": "renommé-par-a",
+                "note": "annoté-par-b"
+              }
+            }
+          },
+          "journal": [
+            "distinct-fields-merge-1",
+            "distinct-fields-merge-2",
+            "distinct-fields-merge-3"
+          ],
+          "clock": {
+            "wall": 1002,
+            "counter": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "a delete is not resurrected by an older write",
+      "nodes": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        {
+          "node": "a",
+          "now": 1000,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "Alpha"
+            }
+          },
+          "expect": {
+            "id": "a-delete-is-not-resurrected-by-an-older-write-1",
+            "hlc": {
+              "wall": 1000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "Alpha"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1000,
+          "apply": {
+            "id": "a-delete-is-not-resurrected-by-an-older-write-1",
+            "hlc": {
+              "wall": 1000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "Alpha"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1001,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "modifié-par-b"
+            }
+          },
+          "expect": {
+            "id": "a-delete-is-not-resurrected-by-an-older-write-2",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "modifié-par-b"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 2000,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "delete"
+          },
+          "expect": {
+            "id": "a-delete-is-not-resurrected-by-an-older-write-3",
+            "hlc": {
+              "wall": 2000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "delete",
+            "fields": {}
+          }
+        },
+        {
+          "node": "b",
+          "now": 2001,
+          "apply": {
+            "id": "a-delete-is-not-resurrected-by-an-older-write-3",
+            "hlc": {
+              "wall": 2000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": true
+        },
+        {
+          "node": "a",
+          "now": 2001,
+          "apply": {
+            "id": "a-delete-is-not-resurrected-by-an-older-write-2",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "modifié-par-b"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 2002,
+          "apply": {
+            "id": "a-delete-is-not-resurrected-by-an-older-write-3",
+            "hlc": {
+              "wall": 2000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        }
+      ],
+      "finals": {
+        "a": {
+          "tables": {
+            "Projects": {}
+          },
+          "journal": [
+            "a-delete-is-not-resurrected-by-an-older-write-1",
+            "a-delete-is-not-resurrected-by-an-older-write-3"
+          ],
+          "clock": {
+            "wall": 2001,
+            "counter": 0
+          }
+        },
+        "b": {
+          "tables": {
+            "Projects": {}
+          },
+          "journal": [
+            "a-delete-is-not-resurrected-by-an-older-write-1",
+            "a-delete-is-not-resurrected-by-an-older-write-2",
+            "a-delete-is-not-resurrected-by-an-older-write-3"
+          ],
+          "clock": {
+            "wall": 2002,
+            "counter": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "equal clocks break ties on the node id",
+      "nodes": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        {
+          "node": "a",
+          "now": 1000,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "a",
+              "tag": 1
+            }
+          },
+          "expect": {
+            "id": "equal-clocks-break-ties-on-the-node-id-1",
+            "hlc": {
+              "wall": 1000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "a",
+              "tag": 1
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1000,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "b"
+            }
+          },
+          "expect": {
+            "id": "equal-clocks-break-ties-on-the-node-id-2",
+            "hlc": {
+              "wall": 1000,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "b"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 1000,
+          "apply": {
+            "id": "equal-clocks-break-ties-on-the-node-id-2",
+            "hlc": {
+              "wall": 1000,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "b"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1000,
+          "apply": {
+            "id": "equal-clocks-break-ties-on-the-node-id-1",
+            "hlc": {
+              "wall": 1000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "a",
+              "tag": 1
+            }
+          },
+          "expect": true
+        }
+      ],
+      "finals": {
+        "a": {
+          "tables": {
+            "Projects": {
+              "p1": {
+                "name": "b",
+                "tag": 1
+              }
+            }
+          },
+          "journal": [
+            "equal-clocks-break-ties-on-the-node-id-1",
+            "equal-clocks-break-ties-on-the-node-id-2"
+          ],
+          "clock": {
+            "wall": 1000,
+            "counter": 1
+          }
+        },
+        "b": {
+          "tables": {
+            "Projects": {
+              "p1": {
+                "name": "b",
+                "tag": 1
+              }
+            }
+          },
+          "journal": [
+            "equal-clocks-break-ties-on-the-node-id-1",
+            "equal-clocks-break-ties-on-the-node-id-2"
+          ],
+          "clock": {
+            "wall": 1000,
+            "counter": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "actor and org ids travel with the op",
+      "nodes": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        {
+          "node": "a",
+          "now": 1000,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "x",
+              "nested": {
+                "deep": [
+                  1,
+                  {
+                    "k": "v"
+                  }
+                ]
+              }
+            },
+            "actorId": "user-1",
+            "orgId": "org-9"
+          },
+          "expect": {
+            "id": "actor-and-org-ids-travel-with-the-op-1",
+            "hlc": {
+              "wall": 1000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "actorId": "user-1",
+            "orgId": "org-9",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "x",
+              "nested": {
+                "deep": [
+                  1,
+                  {
+                    "k": "v"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1000,
+          "apply": {
+            "id": "actor-and-org-ids-travel-with-the-op-1",
+            "hlc": {
+              "wall": 1000,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "actorId": "user-1",
+            "orgId": "org-9",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "x",
+              "nested": {
+                "deep": [
+                  1,
+                  {
+                    "k": "v"
+                  }
+                ]
+              }
+            }
+          },
+          "expect": true
+        }
+      ],
+      "finals": {
+        "a": {
+          "tables": {
+            "Projects": {
+              "p1": {
+                "name": "x",
+                "nested": {
+                  "deep": [
+                    1,
+                    {
+                      "k": "v"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "journal": [
+            "actor-and-org-ids-travel-with-the-op-1"
+          ],
+          "clock": {
+            "wall": 1000,
+            "counter": 0
+          }
+        },
+        "b": {
+          "tables": {
+            "Projects": {
+              "p1": {
+                "name": "x",
+                "nested": {
+                  "deep": [
+                    1,
+                    {
+                      "k": "v"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "journal": [
+            "actor-and-org-ids-travel-with-the-op-1"
+          ],
+          "clock": {
+            "wall": 1000,
+            "counter": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "random gossip between three nodes",
+      "nodes": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        {
+          "node": "c",
+          "now": 1001,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-0"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-1",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-0"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1001,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-1"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-2",
+            "hlc": {
+              "wall": 1001,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-1"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 1003,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-1",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-0"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1004,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-1",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-0"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1005,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-2",
+            "hlc": {
+              "wall": 1001,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-1"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "a",
+          "now": 1007,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-5"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-3",
+            "hlc": {
+              "wall": 1007,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-5"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1008,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-6"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-4",
+            "hlc": {
+              "wall": 1008,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-6"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1008,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-2",
+            "hlc": {
+              "wall": 1001,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-1"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1009,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-8"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-5",
+            "hlc": {
+              "wall": 1009,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-8"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1009,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-9"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-6",
+            "hlc": {
+              "wall": 1009,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-9"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1011,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-10"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-7",
+            "hlc": {
+              "wall": 1011,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-10"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1013,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-7",
+            "hlc": {
+              "wall": 1011,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-10"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1015,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-3",
+            "hlc": {
+              "wall": 1007,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-5"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "a",
+          "now": 1015,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-13"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-8",
+            "hlc": {
+              "wall": 1015,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-13"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1016,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-14"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-9",
+            "hlc": {
+              "wall": 1016,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-14"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1018,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-6",
+            "hlc": {
+              "wall": 1009,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-9"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1020,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-7",
+            "hlc": {
+              "wall": 1011,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-10"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1021,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-17"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-10",
+            "hlc": {
+              "wall": 1021,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-17"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1022,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete"
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-11",
+            "hlc": {
+              "wall": 1022,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          }
+        },
+        {
+          "node": "b",
+          "now": 1024,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-1",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-0"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1026,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-20"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-12",
+            "hlc": {
+              "wall": 1026,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-20"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1027,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-11",
+            "hlc": {
+              "wall": 1022,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1029,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-10",
+            "hlc": {
+              "wall": 1021,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-17"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1031,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-23"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-13",
+            "hlc": {
+              "wall": 1031,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-23"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1031,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-9",
+            "hlc": {
+              "wall": 1016,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-14"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1032,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete"
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-14",
+            "hlc": {
+              "wall": 1032,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          }
+        },
+        {
+          "node": "c",
+          "now": 1033,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-14",
+            "hlc": {
+              "wall": 1032,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1033,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-12",
+            "hlc": {
+              "wall": 1026,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-20"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1034,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-28"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-15",
+            "hlc": {
+              "wall": 1034,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-28"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1036,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-8",
+            "hlc": {
+              "wall": 1015,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-13"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "a",
+          "now": 1038,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-1",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-0"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1039,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-31"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-16",
+            "hlc": {
+              "wall": 1039,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-31"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1039,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-13",
+            "hlc": {
+              "wall": 1031,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-23"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1039,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-33"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-17",
+            "hlc": {
+              "wall": 1039,
+              "counter": 1
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-33"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 1039,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-12",
+            "hlc": {
+              "wall": 1026,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-20"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1039,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-35"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-18",
+            "hlc": {
+              "wall": 1039,
+              "counter": 3
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-35"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 1039,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-4",
+            "hlc": {
+              "wall": 1008,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-6"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1039,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-37"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-19",
+            "hlc": {
+              "wall": 1039,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-37"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1040,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-13",
+            "hlc": {
+              "wall": 1031,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-23"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1041,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-39"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-20",
+            "hlc": {
+              "wall": 1041,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-39"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1042,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-40"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-21",
+            "hlc": {
+              "wall": 1042,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-40"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1042,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-11",
+            "hlc": {
+              "wall": 1022,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1044,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-14",
+            "hlc": {
+              "wall": 1032,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1046,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-11",
+            "hlc": {
+              "wall": 1022,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1048,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "delete"
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-22",
+            "hlc": {
+              "wall": 1048,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "delete",
+            "fields": {}
+          }
+        },
+        {
+          "node": "a",
+          "now": 1050,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "a-45"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-23",
+            "hlc": {
+              "wall": 1050,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "a-45"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1051,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-11",
+            "hlc": {
+              "wall": 1022,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1051,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-2",
+            "hlc": {
+              "wall": 1001,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-1"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1052,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete"
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-24",
+            "hlc": {
+              "wall": 1052,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          }
+        },
+        {
+          "node": "c",
+          "now": 1053,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-49"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-25",
+            "hlc": {
+              "wall": 1053,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-49"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 1053,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-50"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-26",
+            "hlc": {
+              "wall": 1053,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-50"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 1054,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-51"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-27",
+            "hlc": {
+              "wall": 1054,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-51"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 1054,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "a-52"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-28",
+            "hlc": {
+              "wall": 1054,
+              "counter": 1
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "a-52"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1054,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-10",
+            "hlc": {
+              "wall": 1021,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-17"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1056,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "b-54"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-29",
+            "hlc": {
+              "wall": 1056,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "b-54"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1058,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-55"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-30",
+            "hlc": {
+              "wall": 1058,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-55"
+            }
+          }
+        },
+        {
+          "node": "b",
+          "now": 1058,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-5",
+            "hlc": {
+              "wall": 1009,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-8"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1058,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-6",
+            "hlc": {
+              "wall": 1009,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-9"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1059,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-30",
+            "hlc": {
+              "wall": 1058,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-55"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1061,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-18",
+            "hlc": {
+              "wall": 1039,
+              "counter": 3
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-35"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1061,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-60"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-31",
+            "hlc": {
+              "wall": 1061,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-60"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 1062,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-31",
+            "hlc": {
+              "wall": 1061,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-60"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1062,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-30",
+            "hlc": {
+              "wall": 1058,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-55"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "a",
+          "now": 1064,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-22",
+            "hlc": {
+              "wall": 1048,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1066,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-64"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-32",
+            "hlc": {
+              "wall": 1066,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-64"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 1068,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-65"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-33",
+            "hlc": {
+              "wall": 1068,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-65"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1070,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-20",
+            "hlc": {
+              "wall": 1041,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-39"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1070,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-67"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-34",
+            "hlc": {
+              "wall": 1070,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-67"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 1071,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-68"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-35",
+            "hlc": {
+              "wall": 1071,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-68"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 1073,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-16",
+            "hlc": {
+              "wall": 1039,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-31"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1074,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-70"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-36",
+            "hlc": {
+              "wall": 1074,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-70"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1075,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-71"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-37",
+            "hlc": {
+              "wall": 1075,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-71"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1077,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-1",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-0"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1079,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-32",
+            "hlc": {
+              "wall": 1066,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-64"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1081,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "delete"
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-38",
+            "hlc": {
+              "wall": 1081,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "delete",
+            "fields": {}
+          }
+        },
+        {
+          "node": "c",
+          "now": 1083,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-8",
+            "hlc": {
+              "wall": 1015,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-13"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1085,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-76"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-39",
+            "hlc": {
+              "wall": 1085,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-76"
+            }
+          }
+        },
+        {
+          "node": "c",
+          "now": 1085,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-20",
+            "hlc": {
+              "wall": 1041,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-39"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1085,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "delete"
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-40",
+            "hlc": {
+              "wall": 1085,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "delete",
+            "fields": {}
+          }
+        },
+        {
+          "node": "b",
+          "now": 1085,
+          "record": {
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-79"
+            }
+          },
+          "expect": {
+            "id": "random-gossip-between-three-nodes-41",
+            "hlc": {
+              "wall": 1085,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-79"
+            }
+          }
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-1",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-0"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-2",
+            "hlc": {
+              "wall": 1001,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-1"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-3",
+            "hlc": {
+              "wall": 1007,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-5"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-4",
+            "hlc": {
+              "wall": 1008,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-6"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-5",
+            "hlc": {
+              "wall": 1009,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-8"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-6",
+            "hlc": {
+              "wall": 1009,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-9"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-7",
+            "hlc": {
+              "wall": 1011,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-10"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-8",
+            "hlc": {
+              "wall": 1015,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-13"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-9",
+            "hlc": {
+              "wall": 1016,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-14"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-10",
+            "hlc": {
+              "wall": 1021,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-17"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-11",
+            "hlc": {
+              "wall": 1022,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-12",
+            "hlc": {
+              "wall": 1026,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-20"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-13",
+            "hlc": {
+              "wall": 1031,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-23"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-14",
+            "hlc": {
+              "wall": 1032,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-15",
+            "hlc": {
+              "wall": 1034,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-28"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-16",
+            "hlc": {
+              "wall": 1039,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-31"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-17",
+            "hlc": {
+              "wall": 1039,
+              "counter": 1
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-33"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-18",
+            "hlc": {
+              "wall": 1039,
+              "counter": 3
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-35"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-19",
+            "hlc": {
+              "wall": 1039,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-37"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-20",
+            "hlc": {
+              "wall": 1041,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-39"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-21",
+            "hlc": {
+              "wall": 1042,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-40"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-22",
+            "hlc": {
+              "wall": 1048,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-23",
+            "hlc": {
+              "wall": 1050,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "a-45"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-24",
+            "hlc": {
+              "wall": 1052,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": true
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-25",
+            "hlc": {
+              "wall": 1053,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-49"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-26",
+            "hlc": {
+              "wall": 1053,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-50"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-27",
+            "hlc": {
+              "wall": 1054,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-51"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-28",
+            "hlc": {
+              "wall": 1054,
+              "counter": 1
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "a-52"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-29",
+            "hlc": {
+              "wall": 1056,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "b-54"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-30",
+            "hlc": {
+              "wall": 1058,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-55"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-31",
+            "hlc": {
+              "wall": 1061,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-60"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-32",
+            "hlc": {
+              "wall": 1066,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-64"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-33",
+            "hlc": {
+              "wall": 1068,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-65"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-34",
+            "hlc": {
+              "wall": 1070,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-67"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-35",
+            "hlc": {
+              "wall": 1071,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-68"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-36",
+            "hlc": {
+              "wall": 1074,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-70"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-37",
+            "hlc": {
+              "wall": 1075,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-71"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-38",
+            "hlc": {
+              "wall": 1081,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-39",
+            "hlc": {
+              "wall": 1085,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-76"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-40",
+            "hlc": {
+              "wall": 1085,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "a",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-41",
+            "hlc": {
+              "wall": 1085,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-79"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-1",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-0"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-2",
+            "hlc": {
+              "wall": 1001,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-1"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-3",
+            "hlc": {
+              "wall": 1007,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-5"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-4",
+            "hlc": {
+              "wall": 1008,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-6"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-5",
+            "hlc": {
+              "wall": 1009,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-8"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-6",
+            "hlc": {
+              "wall": 1009,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-9"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-7",
+            "hlc": {
+              "wall": 1011,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-10"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-8",
+            "hlc": {
+              "wall": 1015,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-13"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-9",
+            "hlc": {
+              "wall": 1016,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-14"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-10",
+            "hlc": {
+              "wall": 1021,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-17"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-11",
+            "hlc": {
+              "wall": 1022,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-12",
+            "hlc": {
+              "wall": 1026,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-20"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-13",
+            "hlc": {
+              "wall": 1031,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-23"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-14",
+            "hlc": {
+              "wall": 1032,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-15",
+            "hlc": {
+              "wall": 1034,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-28"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-16",
+            "hlc": {
+              "wall": 1039,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-31"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-17",
+            "hlc": {
+              "wall": 1039,
+              "counter": 1
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-33"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-18",
+            "hlc": {
+              "wall": 1039,
+              "counter": 3
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-35"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-19",
+            "hlc": {
+              "wall": 1039,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-37"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-20",
+            "hlc": {
+              "wall": 1041,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-39"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-21",
+            "hlc": {
+              "wall": 1042,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-40"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-22",
+            "hlc": {
+              "wall": 1048,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-23",
+            "hlc": {
+              "wall": 1050,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "a-45"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-24",
+            "hlc": {
+              "wall": 1052,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-25",
+            "hlc": {
+              "wall": 1053,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-49"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-26",
+            "hlc": {
+              "wall": 1053,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-50"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-27",
+            "hlc": {
+              "wall": 1054,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-51"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-28",
+            "hlc": {
+              "wall": 1054,
+              "counter": 1
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "a-52"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-29",
+            "hlc": {
+              "wall": 1056,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "b-54"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-30",
+            "hlc": {
+              "wall": 1058,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-55"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-31",
+            "hlc": {
+              "wall": 1061,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-60"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-32",
+            "hlc": {
+              "wall": 1066,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-64"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-33",
+            "hlc": {
+              "wall": 1068,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-65"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-34",
+            "hlc": {
+              "wall": 1070,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-67"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-35",
+            "hlc": {
+              "wall": 1071,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-68"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-36",
+            "hlc": {
+              "wall": 1074,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-70"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-37",
+            "hlc": {
+              "wall": 1075,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-71"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-38",
+            "hlc": {
+              "wall": 1081,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-39",
+            "hlc": {
+              "wall": 1085,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-76"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-40",
+            "hlc": {
+              "wall": 1085,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": true
+        },
+        {
+          "node": "b",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-41",
+            "hlc": {
+              "wall": 1085,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-79"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-1",
+            "hlc": {
+              "wall": 1001,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-0"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-2",
+            "hlc": {
+              "wall": 1001,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-1"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-3",
+            "hlc": {
+              "wall": 1007,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-5"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-4",
+            "hlc": {
+              "wall": 1008,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-6"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-5",
+            "hlc": {
+              "wall": 1009,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-8"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-6",
+            "hlc": {
+              "wall": 1009,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-9"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-7",
+            "hlc": {
+              "wall": 1011,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-10"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-8",
+            "hlc": {
+              "wall": 1015,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-13"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-9",
+            "hlc": {
+              "wall": 1016,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-14"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-10",
+            "hlc": {
+              "wall": 1021,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-17"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-11",
+            "hlc": {
+              "wall": 1022,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-12",
+            "hlc": {
+              "wall": 1026,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-20"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-13",
+            "hlc": {
+              "wall": 1031,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-23"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-14",
+            "hlc": {
+              "wall": 1032,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-15",
+            "hlc": {
+              "wall": 1034,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-28"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-16",
+            "hlc": {
+              "wall": 1039,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-31"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-17",
+            "hlc": {
+              "wall": 1039,
+              "counter": 1
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-33"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-18",
+            "hlc": {
+              "wall": 1039,
+              "counter": 3
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-35"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-19",
+            "hlc": {
+              "wall": 1039,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-37"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-20",
+            "hlc": {
+              "wall": 1041,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "b-39"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-21",
+            "hlc": {
+              "wall": 1042,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "c-40"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-22",
+            "hlc": {
+              "wall": 1048,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-23",
+            "hlc": {
+              "wall": 1050,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "a-45"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-24",
+            "hlc": {
+              "wall": 1052,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-25",
+            "hlc": {
+              "wall": 1053,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-49"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-26",
+            "hlc": {
+              "wall": 1053,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-50"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-27",
+            "hlc": {
+              "wall": 1054,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-51"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-28",
+            "hlc": {
+              "wall": 1054,
+              "counter": 1
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "name": "a-52"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-29",
+            "hlc": {
+              "wall": 1056,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "size": "b-54"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-30",
+            "hlc": {
+              "wall": 1058,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-55"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-31",
+            "hlc": {
+              "wall": 1061,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-60"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-32",
+            "hlc": {
+              "wall": 1066,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-64"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-33",
+            "hlc": {
+              "wall": 1068,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p2",
+            "kind": "upsert",
+            "fields": {
+              "size": "a-65"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-34",
+            "hlc": {
+              "wall": 1070,
+              "counter": 1
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-67"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-35",
+            "hlc": {
+              "wall": 1071,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p0",
+            "kind": "upsert",
+            "fields": {
+              "note": "a-68"
+            }
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-36",
+            "hlc": {
+              "wall": 1074,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-70"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-37",
+            "hlc": {
+              "wall": 1075,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "upsert",
+            "fields": {
+              "name": "c-71"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-38",
+            "hlc": {
+              "wall": 1081,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p1",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-39",
+            "hlc": {
+              "wall": 1085,
+              "counter": 0
+            },
+            "nodeId": "c",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "size": "c-76"
+            }
+          },
+          "expect": false
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-40",
+            "hlc": {
+              "wall": 1085,
+              "counter": 0
+            },
+            "nodeId": "a",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "delete",
+            "fields": {}
+          },
+          "expect": true
+        },
+        {
+          "node": "c",
+          "now": 1086,
+          "apply": {
+            "id": "random-gossip-between-three-nodes-41",
+            "hlc": {
+              "wall": 1085,
+              "counter": 0
+            },
+            "nodeId": "b",
+            "entity": "Projects",
+            "entityId": "p3",
+            "kind": "upsert",
+            "fields": {
+              "name": "b-79"
+            }
+          },
+          "expect": true
+        }
+      ],
+      "finals": {
+        "a": {
+          "tables": {
+            "Projects": {
+              "p0": {
+                "name": "c-60",
+                "note": "a-68",
+                "size": "b-54"
+              },
+              "p3": {
+                "size": "c-76",
+                "name": "b-79"
+              }
+            }
+          },
+          "journal": [
+            "random-gossip-between-three-nodes-1",
+            "random-gossip-between-three-nodes-3",
+            "random-gossip-between-three-nodes-8",
+            "random-gossip-between-three-nodes-12",
+            "random-gossip-between-three-nodes-14",
+            "random-gossip-between-three-nodes-16",
+            "random-gossip-between-three-nodes-17",
+            "random-gossip-between-three-nodes-18",
+            "random-gossip-between-three-nodes-22",
+            "random-gossip-between-three-nodes-23",
+            "random-gossip-between-three-nodes-24",
+            "random-gossip-between-three-nodes-26",
+            "random-gossip-between-three-nodes-27",
+            "random-gossip-between-three-nodes-28",
+            "random-gossip-between-three-nodes-29",
+            "random-gossip-between-three-nodes-30",
+            "random-gossip-between-three-nodes-31",
+            "random-gossip-between-three-nodes-33",
+            "random-gossip-between-three-nodes-35",
+            "random-gossip-between-three-nodes-38",
+            "random-gossip-between-three-nodes-40",
+            "random-gossip-between-three-nodes-41",
+            "random-gossip-between-three-nodes-39"
+          ],
+          "clock": {
+            "wall": 1086,
+            "counter": 40
+          }
+        },
+        "b": {
+          "tables": {
+            "Projects": {
+              "p2": {
+                "name": "a-52",
+                "size": "a-65"
+              },
+              "p0": {
+                "name": "c-60",
+                "note": "a-68"
+              }
+            }
+          },
+          "journal": [
+            "random-gossip-between-three-nodes-2",
+            "random-gossip-between-three-nodes-3",
+            "random-gossip-between-three-nodes-4",
+            "random-gossip-between-three-nodes-5",
+            "random-gossip-between-three-nodes-6",
+            "random-gossip-between-three-nodes-7",
+            "random-gossip-between-three-nodes-8",
+            "random-gossip-between-three-nodes-9",
+            "random-gossip-between-three-nodes-10",
+            "random-gossip-between-three-nodes-11",
+            "random-gossip-between-three-nodes-14",
+            "random-gossip-between-three-nodes-15",
+            "random-gossip-between-three-nodes-16",
+            "random-gossip-between-three-nodes-19",
+            "random-gossip-between-three-nodes-20",
+            "random-gossip-between-three-nodes-21",
+            "random-gossip-between-three-nodes-22",
+            "random-gossip-between-three-nodes-23",
+            "random-gossip-between-three-nodes-24",
+            "random-gossip-between-three-nodes-26",
+            "random-gossip-between-three-nodes-25",
+            "random-gossip-between-three-nodes-27",
+            "random-gossip-between-three-nodes-28",
+            "random-gossip-between-three-nodes-29",
+            "random-gossip-between-three-nodes-30",
+            "random-gossip-between-three-nodes-31",
+            "random-gossip-between-three-nodes-33",
+            "random-gossip-between-three-nodes-34",
+            "random-gossip-between-three-nodes-35",
+            "random-gossip-between-three-nodes-36",
+            "random-gossip-between-three-nodes-37",
+            "random-gossip-between-three-nodes-38",
+            "random-gossip-between-three-nodes-40",
+            "random-gossip-between-three-nodes-41",
+            "random-gossip-between-three-nodes-39"
+          ],
+          "clock": {
+            "wall": 1086,
+            "counter": 40
+          }
+        },
+        "c": {
+          "tables": {
+            "Projects": {
+              "p2": {
+                "name": "a-52",
+                "size": "a-65"
+              },
+              "p0": {
+                "size": "b-54",
+                "note": "a-68"
+              },
+              "p3": {
+                "name": "b-79"
+              }
+            }
+          },
+          "journal": [
+            "random-gossip-between-three-nodes-1",
+            "random-gossip-between-three-nodes-2",
+            "random-gossip-between-three-nodes-3",
+            "random-gossip-between-three-nodes-5",
+            "random-gossip-between-three-nodes-6",
+            "random-gossip-between-three-nodes-7",
+            "random-gossip-between-three-nodes-8",
+            "random-gossip-between-three-nodes-11",
+            "random-gossip-between-three-nodes-13",
+            "random-gossip-between-three-nodes-14",
+            "random-gossip-between-three-nodes-17",
+            "random-gossip-between-three-nodes-19",
+            "random-gossip-between-three-nodes-18",
+            "random-gossip-between-three-nodes-20",
+            "random-gossip-between-three-nodes-21",
+            "random-gossip-between-three-nodes-22",
+            "random-gossip-between-three-nodes-24",
+            "random-gossip-between-three-nodes-26",
+            "random-gossip-between-three-nodes-25",
+            "random-gossip-between-three-nodes-27",
+            "random-gossip-between-three-nodes-28",
+            "random-gossip-between-three-nodes-29",
+            "random-gossip-between-three-nodes-30",
+            "random-gossip-between-three-nodes-31",
+            "random-gossip-between-three-nodes-32",
+            "random-gossip-between-three-nodes-33",
+            "random-gossip-between-three-nodes-34",
+            "random-gossip-between-three-nodes-35",
+            "random-gossip-between-three-nodes-36",
+            "random-gossip-between-three-nodes-37",
+            "random-gossip-between-three-nodes-38",
+            "random-gossip-between-three-nodes-40",
+            "random-gossip-between-three-nodes-41",
+            "random-gossip-between-three-nodes-39"
+          ],
+          "clock": {
+            "wall": 1086,
+            "counter": 40
+          }
+        }
+      }
+    }
+  ],
+  "compaction": [
+    {
+      "name": "lww on one field",
+      "ops": [
+        {
+          "id": "lww-on-one-field-1",
+          "hlc": {
+            "wall": 1000,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "depuis-a"
+          }
+        },
+        {
+          "id": "lww-on-one-field-2",
+          "hlc": {
+            "wall": 1500,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "depuis-b"
+          }
+        }
+      ],
+      "before": null,
+      "keep": [
+        "lww-on-one-field-2"
+      ],
+      "drop": [
+        "lww-on-one-field-1"
+      ]
+    },
+    {
+      "name": "lww on one field (before)",
+      "ops": [
+        {
+          "id": "lww-on-one-field-1",
+          "hlc": {
+            "wall": 1000,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "depuis-a"
+          }
+        },
+        {
+          "id": "lww-on-one-field-2",
+          "hlc": {
+            "wall": 1500,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "depuis-b"
+          }
+        }
+      ],
+      "before": {
+        "wall": 1500,
+        "counter": 0
+      },
+      "keep": [
+        "lww-on-one-field-2"
+      ],
+      "drop": [
+        "lww-on-one-field-1"
+      ]
+    },
+    {
+      "name": "distinct fields merge",
+      "ops": [
+        {
+          "id": "distinct-fields-merge-1",
+          "hlc": {
+            "wall": 1000,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "Alpha"
+          }
+        },
+        {
+          "id": "distinct-fields-merge-2",
+          "hlc": {
+            "wall": 1001,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "renommé-par-a"
+          }
+        },
+        {
+          "id": "distinct-fields-merge-3",
+          "hlc": {
+            "wall": 1001,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "note": "annoté-par-b"
+          }
+        }
+      ],
+      "before": null,
+      "keep": [
+        "distinct-fields-merge-2",
+        "distinct-fields-merge-3"
+      ],
+      "drop": [
+        "distinct-fields-merge-1"
+      ]
+    },
+    {
+      "name": "distinct fields merge (before)",
+      "ops": [
+        {
+          "id": "distinct-fields-merge-1",
+          "hlc": {
+            "wall": 1000,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "Alpha"
+          }
+        },
+        {
+          "id": "distinct-fields-merge-2",
+          "hlc": {
+            "wall": 1001,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "renommé-par-a"
+          }
+        },
+        {
+          "id": "distinct-fields-merge-3",
+          "hlc": {
+            "wall": 1001,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "note": "annoté-par-b"
+          }
+        }
+      ],
+      "before": {
+        "wall": 1001,
+        "counter": 0
+      },
+      "keep": [
+        "distinct-fields-merge-2",
+        "distinct-fields-merge-3"
+      ],
+      "drop": [
+        "distinct-fields-merge-1"
+      ]
+    },
+    {
+      "name": "a delete is not resurrected by an older write",
+      "ops": [
+        {
+          "id": "a-delete-is-not-resurrected-by-an-older-write-1",
+          "hlc": {
+            "wall": 1000,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "Alpha"
+          }
+        },
+        {
+          "id": "a-delete-is-not-resurrected-by-an-older-write-2",
+          "hlc": {
+            "wall": 1001,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "modifié-par-b"
+          }
+        },
+        {
+          "id": "a-delete-is-not-resurrected-by-an-older-write-3",
+          "hlc": {
+            "wall": 2000,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "delete",
+          "fields": {}
+        }
+      ],
+      "before": null,
+      "keep": [
+        "a-delete-is-not-resurrected-by-an-older-write-3"
+      ],
+      "drop": [
+        "a-delete-is-not-resurrected-by-an-older-write-1",
+        "a-delete-is-not-resurrected-by-an-older-write-2"
+      ]
+    },
+    {
+      "name": "a delete is not resurrected by an older write (before)",
+      "ops": [
+        {
+          "id": "a-delete-is-not-resurrected-by-an-older-write-1",
+          "hlc": {
+            "wall": 1000,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "Alpha"
+          }
+        },
+        {
+          "id": "a-delete-is-not-resurrected-by-an-older-write-2",
+          "hlc": {
+            "wall": 1001,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "modifié-par-b"
+          }
+        },
+        {
+          "id": "a-delete-is-not-resurrected-by-an-older-write-3",
+          "hlc": {
+            "wall": 2000,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "delete",
+          "fields": {}
+        }
+      ],
+      "before": {
+        "wall": 1001,
+        "counter": 0
+      },
+      "keep": [
+        "a-delete-is-not-resurrected-by-an-older-write-2",
+        "a-delete-is-not-resurrected-by-an-older-write-3"
+      ],
+      "drop": [
+        "a-delete-is-not-resurrected-by-an-older-write-1"
+      ]
+    },
+    {
+      "name": "equal clocks break ties on the node id",
+      "ops": [
+        {
+          "id": "equal-clocks-break-ties-on-the-node-id-1",
+          "hlc": {
+            "wall": 1000,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "a",
+            "tag": 1
+          }
+        },
+        {
+          "id": "equal-clocks-break-ties-on-the-node-id-2",
+          "hlc": {
+            "wall": 1000,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "b"
+          }
+        }
+      ],
+      "before": null,
+      "keep": [
+        "equal-clocks-break-ties-on-the-node-id-1",
+        "equal-clocks-break-ties-on-the-node-id-2"
+      ],
+      "drop": []
+    },
+    {
+      "name": "equal clocks break ties on the node id (before)",
+      "ops": [
+        {
+          "id": "equal-clocks-break-ties-on-the-node-id-1",
+          "hlc": {
+            "wall": 1000,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "a",
+            "tag": 1
+          }
+        },
+        {
+          "id": "equal-clocks-break-ties-on-the-node-id-2",
+          "hlc": {
+            "wall": 1000,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "b"
+          }
+        }
+      ],
+      "before": {
+        "wall": 1000,
+        "counter": 0
+      },
+      "keep": [
+        "equal-clocks-break-ties-on-the-node-id-1",
+        "equal-clocks-break-ties-on-the-node-id-2"
+      ],
+      "drop": []
+    },
+    {
+      "name": "actor and org ids travel with the op",
+      "ops": [
+        {
+          "id": "actor-and-org-ids-travel-with-the-op-1",
+          "hlc": {
+            "wall": 1000,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "actorId": "user-1",
+          "orgId": "org-9",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "x",
+            "nested": {
+              "deep": [
+                1,
+                {
+                  "k": "v"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "before": null,
+      "keep": [
+        "actor-and-org-ids-travel-with-the-op-1"
+      ],
+      "drop": []
+    },
+    {
+      "name": "actor and org ids travel with the op (before)",
+      "ops": [
+        {
+          "id": "actor-and-org-ids-travel-with-the-op-1",
+          "hlc": {
+            "wall": 1000,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "actorId": "user-1",
+          "orgId": "org-9",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "x",
+            "nested": {
+              "deep": [
+                1,
+                {
+                  "k": "v"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "before": {
+        "wall": 1000,
+        "counter": 0
+      },
+      "keep": [
+        "actor-and-org-ids-travel-with-the-op-1"
+      ],
+      "drop": []
+    },
+    {
+      "name": "random gossip between three nodes",
+      "ops": [
+        {
+          "id": "random-gossip-between-three-nodes-1",
+          "hlc": {
+            "wall": 1001,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "note": "c-0"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-2",
+          "hlc": {
+            "wall": 1001,
+            "counter": 1
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-1"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-3",
+          "hlc": {
+            "wall": 1007,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "note": "a-5"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-4",
+          "hlc": {
+            "wall": 1008,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "name": "b-6"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-5",
+          "hlc": {
+            "wall": 1009,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "size": "c-8"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-6",
+          "hlc": {
+            "wall": 1009,
+            "counter": 1
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-9"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-7",
+          "hlc": {
+            "wall": 1011,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-10"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-8",
+          "hlc": {
+            "wall": 1015,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "size": "a-13"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-9",
+          "hlc": {
+            "wall": 1016,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "name": "b-14"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-10",
+          "hlc": {
+            "wall": 1021,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "note": "b-17"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-11",
+          "hlc": {
+            "wall": 1022,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "delete",
+          "fields": {}
+        },
+        {
+          "id": "random-gossip-between-three-nodes-12",
+          "hlc": {
+            "wall": 1026,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "size": "a-20"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-13",
+          "hlc": {
+            "wall": 1031,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-23"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-14",
+          "hlc": {
+            "wall": 1032,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "delete",
+          "fields": {}
+        },
+        {
+          "id": "random-gossip-between-three-nodes-15",
+          "hlc": {
+            "wall": 1034,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "name": "b-28"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-16",
+          "hlc": {
+            "wall": 1039,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "note": "a-31"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-17",
+          "hlc": {
+            "wall": 1039,
+            "counter": 1
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "size": "a-33"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-18",
+          "hlc": {
+            "wall": 1039,
+            "counter": 3
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "note": "a-35"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-19",
+          "hlc": {
+            "wall": 1039,
+            "counter": 1
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "note": "c-37"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-20",
+          "hlc": {
+            "wall": 1041,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "note": "b-39"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-21",
+          "hlc": {
+            "wall": 1042,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "note": "c-40"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-22",
+          "hlc": {
+            "wall": 1048,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "delete",
+          "fields": {}
+        },
+        {
+          "id": "random-gossip-between-three-nodes-23",
+          "hlc": {
+            "wall": 1050,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "a-45"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-24",
+          "hlc": {
+            "wall": 1052,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "delete",
+          "fields": {}
+        },
+        {
+          "id": "random-gossip-between-three-nodes-25",
+          "hlc": {
+            "wall": 1053,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-49"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-26",
+          "hlc": {
+            "wall": 1053,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "size": "a-50"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-27",
+          "hlc": {
+            "wall": 1054,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "note": "a-51"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-28",
+          "hlc": {
+            "wall": 1054,
+            "counter": 1
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "name": "a-52"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-29",
+          "hlc": {
+            "wall": 1056,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "size": "b-54"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-30",
+          "hlc": {
+            "wall": 1058,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "size": "c-55"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-31",
+          "hlc": {
+            "wall": 1061,
+            "counter": 1
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-60"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-32",
+          "hlc": {
+            "wall": 1066,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-64"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-33",
+          "hlc": {
+            "wall": 1068,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "size": "a-65"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-34",
+          "hlc": {
+            "wall": 1070,
+            "counter": 1
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-67"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-35",
+          "hlc": {
+            "wall": 1071,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "note": "a-68"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-36",
+          "hlc": {
+            "wall": 1074,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-70"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-37",
+          "hlc": {
+            "wall": 1075,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-71"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-38",
+          "hlc": {
+            "wall": 1081,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "delete",
+          "fields": {}
+        },
+        {
+          "id": "random-gossip-between-three-nodes-39",
+          "hlc": {
+            "wall": 1085,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "size": "c-76"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-40",
+          "hlc": {
+            "wall": 1085,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "delete",
+          "fields": {}
+        },
+        {
+          "id": "random-gossip-between-three-nodes-41",
+          "hlc": {
+            "wall": 1085,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "name": "b-79"
+          }
+        }
+      ],
+      "before": null,
+      "keep": [
+        "random-gossip-between-three-nodes-22",
+        "random-gossip-between-three-nodes-24",
+        "random-gossip-between-three-nodes-28",
+        "random-gossip-between-three-nodes-29",
+        "random-gossip-between-three-nodes-31",
+        "random-gossip-between-three-nodes-33",
+        "random-gossip-between-three-nodes-35",
+        "random-gossip-between-three-nodes-38",
+        "random-gossip-between-three-nodes-40",
+        "random-gossip-between-three-nodes-41",
+        "random-gossip-between-three-nodes-39"
+      ],
+      "drop": [
+        "random-gossip-between-three-nodes-1",
+        "random-gossip-between-three-nodes-2",
+        "random-gossip-between-three-nodes-3",
+        "random-gossip-between-three-nodes-4",
+        "random-gossip-between-three-nodes-5",
+        "random-gossip-between-three-nodes-6",
+        "random-gossip-between-three-nodes-7",
+        "random-gossip-between-three-nodes-8",
+        "random-gossip-between-three-nodes-9",
+        "random-gossip-between-three-nodes-10",
+        "random-gossip-between-three-nodes-11",
+        "random-gossip-between-three-nodes-12",
+        "random-gossip-between-three-nodes-13",
+        "random-gossip-between-three-nodes-14",
+        "random-gossip-between-three-nodes-15",
+        "random-gossip-between-three-nodes-16",
+        "random-gossip-between-three-nodes-17",
+        "random-gossip-between-three-nodes-19",
+        "random-gossip-between-three-nodes-18",
+        "random-gossip-between-three-nodes-20",
+        "random-gossip-between-three-nodes-21",
+        "random-gossip-between-three-nodes-23",
+        "random-gossip-between-three-nodes-26",
+        "random-gossip-between-three-nodes-25",
+        "random-gossip-between-three-nodes-27",
+        "random-gossip-between-three-nodes-30",
+        "random-gossip-between-three-nodes-32",
+        "random-gossip-between-three-nodes-34",
+        "random-gossip-between-three-nodes-36",
+        "random-gossip-between-three-nodes-37"
+      ]
+    },
+    {
+      "name": "random gossip between three nodes (before)",
+      "ops": [
+        {
+          "id": "random-gossip-between-three-nodes-1",
+          "hlc": {
+            "wall": 1001,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "note": "c-0"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-2",
+          "hlc": {
+            "wall": 1001,
+            "counter": 1
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-1"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-3",
+          "hlc": {
+            "wall": 1007,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "note": "a-5"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-4",
+          "hlc": {
+            "wall": 1008,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "name": "b-6"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-5",
+          "hlc": {
+            "wall": 1009,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "size": "c-8"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-6",
+          "hlc": {
+            "wall": 1009,
+            "counter": 1
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-9"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-7",
+          "hlc": {
+            "wall": 1011,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-10"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-8",
+          "hlc": {
+            "wall": 1015,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "size": "a-13"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-9",
+          "hlc": {
+            "wall": 1016,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "name": "b-14"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-10",
+          "hlc": {
+            "wall": 1021,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "note": "b-17"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-11",
+          "hlc": {
+            "wall": 1022,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "delete",
+          "fields": {}
+        },
+        {
+          "id": "random-gossip-between-three-nodes-12",
+          "hlc": {
+            "wall": 1026,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "size": "a-20"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-13",
+          "hlc": {
+            "wall": 1031,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-23"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-14",
+          "hlc": {
+            "wall": 1032,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "delete",
+          "fields": {}
+        },
+        {
+          "id": "random-gossip-between-three-nodes-15",
+          "hlc": {
+            "wall": 1034,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "name": "b-28"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-16",
+          "hlc": {
+            "wall": 1039,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "note": "a-31"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-17",
+          "hlc": {
+            "wall": 1039,
+            "counter": 1
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "size": "a-33"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-18",
+          "hlc": {
+            "wall": 1039,
+            "counter": 3
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "note": "a-35"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-19",
+          "hlc": {
+            "wall": 1039,
+            "counter": 1
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "note": "c-37"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-20",
+          "hlc": {
+            "wall": 1041,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "note": "b-39"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-21",
+          "hlc": {
+            "wall": 1042,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "note": "c-40"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-22",
+          "hlc": {
+            "wall": 1048,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "delete",
+          "fields": {}
+        },
+        {
+          "id": "random-gossip-between-three-nodes-23",
+          "hlc": {
+            "wall": 1050,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "a-45"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-24",
+          "hlc": {
+            "wall": 1052,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "delete",
+          "fields": {}
+        },
+        {
+          "id": "random-gossip-between-three-nodes-25",
+          "hlc": {
+            "wall": 1053,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-49"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-26",
+          "hlc": {
+            "wall": 1053,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "size": "a-50"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-27",
+          "hlc": {
+            "wall": 1054,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "note": "a-51"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-28",
+          "hlc": {
+            "wall": 1054,
+            "counter": 1
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "name": "a-52"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-29",
+          "hlc": {
+            "wall": 1056,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "size": "b-54"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-30",
+          "hlc": {
+            "wall": 1058,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "size": "c-55"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-31",
+          "hlc": {
+            "wall": 1061,
+            "counter": 1
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-60"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-32",
+          "hlc": {
+            "wall": 1066,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-64"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-33",
+          "hlc": {
+            "wall": 1068,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p2",
+          "kind": "upsert",
+          "fields": {
+            "size": "a-65"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-34",
+          "hlc": {
+            "wall": 1070,
+            "counter": 1
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-67"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-35",
+          "hlc": {
+            "wall": 1071,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p0",
+          "kind": "upsert",
+          "fields": {
+            "note": "a-68"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-36",
+          "hlc": {
+            "wall": 1074,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-70"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-37",
+          "hlc": {
+            "wall": 1075,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "upsert",
+          "fields": {
+            "name": "c-71"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-38",
+          "hlc": {
+            "wall": 1081,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p1",
+          "kind": "delete",
+          "fields": {}
+        },
+        {
+          "id": "random-gossip-between-three-nodes-39",
+          "hlc": {
+            "wall": 1085,
+            "counter": 0
+          },
+          "nodeId": "c",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "size": "c-76"
+          }
+        },
+        {
+          "id": "random-gossip-between-three-nodes-40",
+          "hlc": {
+            "wall": 1085,
+            "counter": 0
+          },
+          "nodeId": "a",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "delete",
+          "fields": {}
+        },
+        {
+          "id": "random-gossip-between-three-nodes-41",
+          "hlc": {
+            "wall": 1085,
+            "counter": 0
+          },
+          "nodeId": "b",
+          "entity": "Projects",
+          "entityId": "p3",
+          "kind": "upsert",
+          "fields": {
+            "name": "b-79"
+          }
+        }
+      ],
+      "before": {
+        "wall": 1042,
+        "counter": 0
+      },
+      "keep": [
+        "random-gossip-between-three-nodes-21",
+        "random-gossip-between-three-nodes-22",
+        "random-gossip-between-three-nodes-23",
+        "random-gossip-between-three-nodes-24",
+        "random-gossip-between-three-nodes-26",
+        "random-gossip-between-three-nodes-25",
+        "random-gossip-between-three-nodes-27",
+        "random-gossip-between-three-nodes-28",
+        "random-gossip-between-three-nodes-29",
+        "random-gossip-between-three-nodes-30",
+        "random-gossip-between-three-nodes-31",
+        "random-gossip-between-three-nodes-32",
+        "random-gossip-between-three-nodes-33",
+        "random-gossip-between-three-nodes-34",
+        "random-gossip-between-three-nodes-35",
+        "random-gossip-between-three-nodes-36",
+        "random-gossip-between-three-nodes-37",
+        "random-gossip-between-three-nodes-38",
+        "random-gossip-between-three-nodes-40",
+        "random-gossip-between-three-nodes-41",
+        "random-gossip-between-three-nodes-39"
+      ],
+      "drop": [
+        "random-gossip-between-three-nodes-1",
+        "random-gossip-between-three-nodes-2",
+        "random-gossip-between-three-nodes-3",
+        "random-gossip-between-three-nodes-4",
+        "random-gossip-between-three-nodes-5",
+        "random-gossip-between-three-nodes-6",
+        "random-gossip-between-three-nodes-7",
+        "random-gossip-between-three-nodes-8",
+        "random-gossip-between-three-nodes-9",
+        "random-gossip-between-three-nodes-10",
+        "random-gossip-between-three-nodes-11",
+        "random-gossip-between-three-nodes-12",
+        "random-gossip-between-three-nodes-13",
+        "random-gossip-between-three-nodes-14",
+        "random-gossip-between-three-nodes-15",
+        "random-gossip-between-three-nodes-16",
+        "random-gossip-between-three-nodes-17",
+        "random-gossip-between-three-nodes-19",
+        "random-gossip-between-three-nodes-18",
+        "random-gossip-between-three-nodes-20"
+      ]
+    }
+  ]
+}

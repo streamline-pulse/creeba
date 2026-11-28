@@ -38,3 +38,6 @@ packages/*/LICENSE
 
 # Astro (docs)
 docs/.astro/
+
+# Rust
+rust/target
