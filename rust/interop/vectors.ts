@@ -10,6 +10,22 @@ import {
   type Op,
   type RecordInput,
 } from "../../packages/oplog/src/index.ts";
+import {
+  PeerTrust,
+  batchBySize,
+  bytesToHex,
+  confirmationCode,
+  decodeInvite,
+  encodeInvite,
+  encryptSecret,
+  nobleCrypto,
+  signMembership,
+  verifyMembership,
+  type MembershipCert,
+  type MeshMsg,
+  type SignedMembership,
+  type TrustAnchors,
+} from "../../packages/mesh/src/index.ts";
 
 /**
  * Golden vectors of the wire contract, produced by the TypeScript packages.
@@ -266,6 +282,240 @@ async function compactionCases(fromScenarios: { name: string; steps: Step[] }[])
   return cases;
 }
 
+const NOW = 1_800_000_000;
+
+async function fixedKey(seed: number) {
+  const secretKey = Array.from({ length: 32 }, () => seed);
+  return { secretKey, publicKey: await nobleCrypto.publicKeyOf(secretKey) };
+}
+
+interface WireAnchors {
+  orgKeys: [string, string][];
+  superPeerKey: string | null;
+  revokedCertIds: string[];
+  revokedNodeKeys: string[];
+}
+
+function toAnchors(a: WireAnchors): TrustAnchors {
+  return {
+    orgKeys: new Map(a.orgKeys),
+    superPeerKey: a.superPeerKey,
+    revokedCertIds: new Set(a.revokedCertIds),
+    revokedNodeKeys: new Set(a.revokedNodeKeys),
+  };
+}
+
+const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+
+async function meshCases() {
+  const [orgA, orgB, superKey, node, other] = await Promise.all([1, 2, 3, 4, 5].map(fixedKey));
+  type Key = typeof orgA;
+  const keys = [orgA, orgB, superKey, node, other].map((k) => ({
+    secretKey: bytesToHex(k.secretKey),
+    publicKey: k.publicKey,
+  }));
+  const cert = (issuer: Key, over: Partial<MembershipCert> = {}): MembershipCert => ({
+    v: 1,
+    id: "cert-1",
+    iss: issuer.publicKey,
+    nodePublicKey: node.publicKey,
+    userId: "u-1",
+    orgIds: ["org-a"],
+    superPeer: false,
+    iat: NOW - 60,
+    exp: NOW + 3_600,
+    ...over,
+  });
+  const sign = (issuer: Key, c: MembershipCert) => signMembership(issuer.secretKey, c);
+  const withoutId = cert(orgA);
+  delete withoutId.id;
+
+  const certificateCases: [string, Key, MembershipCert][] = [
+    ["an org certificate", orgA, cert(orgA)],
+    ["without an id", orgA, withoutId],
+    ["org ids are sorted before signing", orgA, cert(orgA, { orgIds: ["org-b", "org-a", "Zéta", "éclair"] })],
+    [
+      "a super-peer certificate",
+      superKey,
+      cert(superKey, { nodePublicKey: superKey.publicKey, orgIds: [], superPeer: true, userId: "superpeer" }),
+    ],
+  ];
+  const certificates = [];
+  for (const [name, issuer, c] of certificateCases) {
+    const signed = await sign(issuer, c);
+    certificates.push({ name, signed: plain(signed), signature: bytesToHex(signed.signature) });
+  }
+
+  const anchorsOf = (over: Partial<WireAnchors> = {}): WireAnchors => ({
+    orgKeys: [
+      ["org-a", orgA.publicKey],
+      ["org-b", orgB.publicKey],
+    ],
+    superPeerKey: superKey.publicKey,
+    revokedCertIds: [],
+    revokedNodeKeys: [],
+    ...over,
+  });
+  const tampered = await sign(orgA, cert(orgA));
+  tampered.cert.userId = "someone-else";
+  const verdictCases: [string, SignedMembership, string, WireAnchors, string[], boolean][] = [
+    ["my org accepts its member", await sign(orgA, cert(orgA)), node.publicKey, anchorsOf(), ["org-a"], false],
+    ["a tampered certificate", tampered, node.publicKey, anchorsOf(), ["org-a"], false],
+    ["a certificate shown by another node", await sign(orgA, cert(orgA)), other.publicKey, anchorsOf(), ["org-a"], false],
+    ["an expired certificate", await sign(orgA, cert(orgA, { exp: NOW })), node.publicKey, anchorsOf(), ["org-a"], false],
+    [
+      "a revoked certificate",
+      await sign(orgA, cert(orgA)),
+      node.publicKey,
+      anchorsOf({ revokedCertIds: ["cert-1"] }),
+      ["org-a"],
+      false,
+    ],
+    [
+      "a banned node",
+      await sign(orgA, cert(orgA, { id: "cert-2" })),
+      node.publicKey,
+      anchorsOf({ revokedNodeKeys: [node.publicKey] }),
+      ["org-a"],
+      false,
+    ],
+    ["an unknown issuer", await sign(other, cert(other)), node.publicKey, anchorsOf(), ["org-a"], false],
+    [
+      "a member of an org I do not share",
+      await sign(orgB, cert(orgB, { orgIds: ["org-b"] })),
+      node.publicKey,
+      anchorsOf(),
+      ["org-a"],
+      false,
+    ],
+    [
+      "an org key speaks for its own org only",
+      await sign(orgA, cert(orgA, { orgIds: ["org-a", "org-b"] })),
+      node.publicKey,
+      anchorsOf(),
+      ["org-a", "org-b"],
+      false,
+    ],
+    [
+      "the super-peer speaks for the orgs it declares",
+      await sign(superKey, cert(superKey, { orgIds: ["org-b", "org-a"] })),
+      node.publicKey,
+      anchorsOf(),
+      ["org-a"],
+      false,
+    ],
+    [
+      "a super-peer certificate needs no shared org",
+      await sign(superKey, cert(superKey, { nodePublicKey: superKey.publicKey, orgIds: [], superPeer: true })),
+      superKey.publicKey,
+      anchorsOf(),
+      ["org-a"],
+      false,
+    ],
+    [
+      "a super-peer verifier accepts any member",
+      await sign(orgB, cert(orgB, { orgIds: ["org-b"] })),
+      node.publicKey,
+      anchorsOf(),
+      [],
+      true,
+    ],
+    [
+      "no super-peer key on a LAN mesh",
+      await sign(superKey, cert(superKey)),
+      node.publicKey,
+      anchorsOf({ superPeerKey: null }),
+      ["org-a"],
+      false,
+    ],
+  ];
+  const verdicts = [];
+  for (const [name, signed, peerId, anchors, myOrgIds, verifierIsSuperPeer] of verdictCases) {
+    const verdict = await verifyMembership(signed, {
+      peerId,
+      anchors: toAnchors(anchors),
+      myOrgIds,
+      now: NOW,
+      verifierIsSuperPeer,
+    });
+    verdicts.push({ name, signed: plain(signed), peerId, anchors, myOrgIds, verifierIsSuperPeer, now: NOW, expect: verdict });
+  }
+
+  const trustAnchors = anchorsOf();
+  const trust = new PeerTrust({
+    anchors: () => toAnchors(trustAnchors),
+    myOrgIds: () => ["org-a", "org-b"],
+    now: () => NOW,
+  });
+  const evaluations = [];
+  const sequence: SignedMembership[][] = [
+    [],
+    [await sign(orgA, cert(orgA, { exp: NOW - 1 })), await sign(orgA, cert(orgA, { id: "c2" }))],
+    [await sign(orgA, cert(orgA, { id: "c2" }))],
+    [await sign(orgA, cert(orgA, { id: "c2" })), await sign(orgB, cert(orgB, { id: "c3", orgIds: ["org-b"] }))],
+    [await sign(other, cert(other))],
+  ];
+  for (const memberships of sequence) {
+    const result = await trust.evaluate(node.publicKey, memberships);
+    evaluations.push({ memberships: plain(memberships), expect: result });
+  }
+
+  const invites = [
+    { orgId: "org-a", orgPublicKey: orgA.publicKey, token: "jeton-très-secret-éàü", exp: NOW + 900 },
+    { orgId: "o", orgPublicKey: "ab", token: "t", exp: 1 },
+    { orgId: "org-😀", orgPublicKey: orgB.publicKey, token: "xy", exp: NOW },
+  ].map((invite) => ({ invite, encoded: encodeInvite(invite) }));
+  const badInvites = [
+    "n'importe quoi",
+    "",
+    encodeInvite({ orgId: "org-a", orgPublicKey: "", token: "t", exp: 1 }),
+  ].map((encoded) => ({ encoded, expect: decodeInvite(encoded) }));
+  const codes = [
+    ["org-key", "node-key", "token"],
+    [orgA.publicKey, node.publicKey, "jeton-éà😀"],
+    ["", "", ""],
+  ].map(([org, joiner, token]) => ({ org, joiner, token, code: confirmationCode(org!, joiner!, token!) }));
+
+  const op = (n: number, text: string): Op => ({
+    id: `op-${n}`,
+    hlc: { wall: 1000 + n, counter: 0 },
+    nodeId: node.publicKey,
+    orgId: "org-a",
+    entity: "Projects",
+    entityId: `p${n}`,
+    kind: "upsert",
+    fields: { name: text },
+  });
+  const batchOps = Array.from({ length: 12 }, (_, i) => op(i, i % 3 === 0 ? "😀".repeat(40) : "x".repeat(30 * i)));
+  const batches = [100, 400, 1_000, 100_000].map((max) => ({
+    max,
+    sizes: batchBySize(batchOps, max).map((b) => b.length),
+  }));
+
+  const msgs: MeshMsg[] = [
+    {
+      t: "pull",
+      sinceHlc: null,
+      have: { [node.publicKey]: { wall: 5, counter: 1 }, [orgA.publicKey]: { wall: 3, counter: 0 } },
+    },
+    { t: "pull", sinceHlc: null },
+    { t: "pull", sinceHlc: { wall: 9, counter: 2 } },
+    { t: "ops", ops: [batchOps[0]!, (({ id, hlc, nodeId, ...rest }) => ({ id, hlc, nodeId, actorId: "user-9", ...rest }))(batchOps[1]!)] },
+  ];
+  const messages = msgs.map((msg) => ({ msg, json: JSON.stringify(msg) }));
+
+  return { now: NOW, keys, certificates, verdicts, evaluations, invites, badInvites, codes, batchOps, batches, messages };
+}
+
+async function secretBoxCases() {
+  const key = Array.from({ length: 32 }, (_, i) => i);
+  return ["", "ascii", "héllo 😀 — mot de passe"].map((plaintext) => ({
+    key: bytesToHex(key),
+    plaintext,
+    sealed: encryptSecret(key, plaintext),
+  }));
+}
+
 export async function buildVectors() {
   const convergence = await scenarios();
   return {
@@ -275,11 +525,19 @@ export async function buildVectors() {
     compare: compareCases(),
     convergence,
     compaction: await compactionCases(convergence),
+    mesh: await meshCases(),
+    secretBox: await secretBoxCases(),
   };
 }
 
 if (import.meta.main) {
   const path = new URL("./vectors.json", import.meta.url);
-  await Bun.write(path, JSON.stringify(await buildVectors(), null, 2) + "\n");
+  const vectors = await buildVectors();
+  const file = Bun.file(path);
+  if (await file.exists()) {
+    const frozen = await file.json();
+    if (frozen.secretBox) vectors.secretBox = frozen.secretBox;
+  }
+  await Bun.write(path, JSON.stringify(vectors, null, 2) + "\n");
   console.log(`wrote ${path.pathname}`);
 }

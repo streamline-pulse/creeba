@@ -21,7 +21,8 @@ pulls Prisma).
 
 The core and the op-log also exist in Rust, under [`rust/`](./rust), speaking the same
 wire format: `creeba-core` (codec, presence, memory and composite transports),
-`creeba-oplog` (hybrid logical clock, field-level LWW, compaction) and `creeba-iroh`
+`creeba-oplog` (hybrid logical clock, field-level LWW, compaction), `creeba-mesh` (node
+identity, membership certificates, org scoping, catch-up and gossip) and `creeba-iroh`
 (the iroh + mDNS transport, interoperable with `creeba-iroh-mdns`: same ALPN, framing and
 mDNS record; checked live by `bun rust/interop/iroh-interop.ts`). Both are checked
 against the golden vectors of [`rust/interop/vectors.json`](./rust/interop/vectors.json),

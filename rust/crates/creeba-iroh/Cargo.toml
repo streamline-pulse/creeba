@@ -14,3 +14,8 @@ iroh-tickets = "1"
 mdns-sd = "0"
 tokio.workspace = true
 tracing = "0.1"
+
+[dev-dependencies]
+creeba-mesh = { path = "../creeba-mesh" }
+creeba-oplog = { path = "../creeba-oplog" }
+serde_json.workspace = true

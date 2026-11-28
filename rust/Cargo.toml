@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/creeba-core", "crates/creeba-iroh", "crates/creeba-oplog"]
+members = ["crates/creeba-core", "crates/creeba-iroh", "crates/creeba-mesh", "crates/creeba-oplog"]
 
 [workspace.package]
 version = "0.1.0"

@@ -7023,5 +7023,2755 @@
         "random-gossip-between-three-nodes-20"
       ]
     }
+  ],
+  "mesh": {
+    "now": 1800000000,
+    "keys": [
+      {
+        "secretKey": "0101010101010101010101010101010101010101010101010101010101010101",
+        "publicKey": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+      },
+      {
+        "secretKey": "0202020202020202020202020202020202020202020202020202020202020202",
+        "publicKey": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+      },
+      {
+        "secretKey": "0303030303030303030303030303030303030303030303030303030303030303",
+        "publicKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1"
+      },
+      {
+        "secretKey": "0404040404040404040404040404040404040404040404040404040404040404",
+        "publicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c"
+      },
+      {
+        "secretKey": "0505050505050505050505050505050505050505050505050505050505050505",
+        "publicKey": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1"
+      }
+    ],
+    "certificates": [
+      {
+        "name": "an org certificate",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            248,
+            114,
+            198,
+            201,
+            129,
+            157,
+            165,
+            90,
+            14,
+            215,
+            24,
+            227,
+            98,
+            69,
+            121,
+            130,
+            2,
+            50,
+            178,
+            153,
+            176,
+            190,
+            110,
+            160,
+            149,
+            189,
+            10,
+            217,
+            151,
+            63,
+            125,
+            112,
+            91,
+            75,
+            207,
+            64,
+            44,
+            19,
+            220,
+            214,
+            36,
+            107,
+            60,
+            71,
+            39,
+            97,
+            151,
+            44,
+            143,
+            94,
+            249,
+            95,
+            29,
+            246,
+            238,
+            235,
+            13,
+            255,
+            94,
+            35,
+            37,
+            155,
+            46,
+            10
+          ]
+        },
+        "signature": "f872c6c9819da55a0ed718e3624579820232b299b0be6ea095bd0ad9973f7d705b4bcf402c13dcd6246b3c472761972c8f5ef95f1df6eeeb0dff5e23259b2e0a"
+      },
+      {
+        "name": "without an id",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            158,
+            3,
+            33,
+            177,
+            213,
+            226,
+            40,
+            14,
+            67,
+            11,
+            174,
+            3,
+            131,
+            130,
+            69,
+            111,
+            223,
+            67,
+            41,
+            101,
+            186,
+            203,
+            144,
+            217,
+            74,
+            74,
+            133,
+            191,
+            61,
+            180,
+            32,
+            129,
+            79,
+            240,
+            10,
+            69,
+            203,
+            18,
+            86,
+            191,
+            72,
+            247,
+            179,
+            79,
+            21,
+            41,
+            150,
+            68,
+            46,
+            134,
+            116,
+            181,
+            207,
+            113,
+            178,
+            231,
+            241,
+            160,
+            126,
+            6,
+            23,
+            243,
+            42,
+            2
+          ]
+        },
+        "signature": "9e0321b1d5e2280e430bae038382456fdf432965bacb90d94a4a85bf3db420814ff00a45cb1256bf48f7b34f152996442e8674b5cf71b2e7f1a07e0617f32a02"
+      },
+      {
+        "name": "org ids are sorted before signing",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-b",
+              "org-a",
+              "Zéta",
+              "éclair"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            164,
+            60,
+            45,
+            171,
+            252,
+            120,
+            255,
+            97,
+            207,
+            134,
+            162,
+            90,
+            38,
+            20,
+            182,
+            94,
+            190,
+            150,
+            249,
+            146,
+            32,
+            104,
+            43,
+            155,
+            179,
+            33,
+            43,
+            91,
+            37,
+            129,
+            1,
+            148,
+            141,
+            144,
+            179,
+            86,
+            170,
+            170,
+            45,
+            238,
+            61,
+            88,
+            197,
+            227,
+            68,
+            134,
+            72,
+            247,
+            72,
+            168,
+            173,
+            71,
+            195,
+            166,
+            174,
+            170,
+            147,
+            174,
+            10,
+            200,
+            101,
+            113,
+            218,
+            3
+          ]
+        },
+        "signature": "a43c2dabfc78ff61cf86a25a2614b65ebe96f99220682b9bb3212b5b258101948d90b356aaaa2dee3d58c5e3448648f748a8ad47c3a6aeaa93ae0ac86571da03"
+      },
+      {
+        "name": "a super-peer certificate",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+            "nodePublicKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+            "userId": "superpeer",
+            "orgIds": [],
+            "superPeer": true,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            182,
+            216,
+            176,
+            40,
+            47,
+            17,
+            52,
+            218,
+            173,
+            151,
+            54,
+            135,
+            242,
+            109,
+            191,
+            28,
+            132,
+            241,
+            27,
+            3,
+            223,
+            113,
+            78,
+            3,
+            102,
+            158,
+            200,
+            70,
+            84,
+            86,
+            140,
+            13,
+            17,
+            211,
+            176,
+            7,
+            192,
+            254,
+            77,
+            238,
+            245,
+            228,
+            130,
+            129,
+            26,
+            181,
+            251,
+            243,
+            195,
+            199,
+            60,
+            93,
+            6,
+            130,
+            35,
+            81,
+            14,
+            27,
+            119,
+            150,
+            11,
+            98,
+            69,
+            1
+          ]
+        },
+        "signature": "b6d8b0282f1134daad973687f26dbf1c84f11b03df714e03669ec84654568c0d11d3b007c0fe4deef5e482811ab5fbf3c3c73c5d068223510e1b77960b624501"
+      }
+    ],
+    "verdicts": [
+      {
+        "name": "my org accepts its member",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            248,
+            114,
+            198,
+            201,
+            129,
+            157,
+            165,
+            90,
+            14,
+            215,
+            24,
+            227,
+            98,
+            69,
+            121,
+            130,
+            2,
+            50,
+            178,
+            153,
+            176,
+            190,
+            110,
+            160,
+            149,
+            189,
+            10,
+            217,
+            151,
+            63,
+            125,
+            112,
+            91,
+            75,
+            207,
+            64,
+            44,
+            19,
+            220,
+            214,
+            36,
+            107,
+            60,
+            71,
+            39,
+            97,
+            151,
+            44,
+            143,
+            94,
+            249,
+            95,
+            29,
+            246,
+            238,
+            235,
+            13,
+            255,
+            94,
+            35,
+            37,
+            155,
+            46,
+            10
+          ]
+        },
+        "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "revokedCertIds": [],
+          "revokedNodeKeys": []
+        },
+        "myOrgIds": [
+          "org-a"
+        ],
+        "verifierIsSuperPeer": false,
+        "now": 1800000000,
+        "expect": {
+          "ok": true,
+          "orgIds": [
+            "org-a"
+          ]
+        }
+      },
+      {
+        "name": "a tampered certificate",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "someone-else",
+            "orgIds": [
+              "org-a"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            248,
+            114,
+            198,
+            201,
+            129,
+            157,
+            165,
+            90,
+            14,
+            215,
+            24,
+            227,
+            98,
+            69,
+            121,
+            130,
+            2,
+            50,
+            178,
+            153,
+            176,
+            190,
+            110,
+            160,
+            149,
+            189,
+            10,
+            217,
+            151,
+            63,
+            125,
+            112,
+            91,
+            75,
+            207,
+            64,
+            44,
+            19,
+            220,
+            214,
+            36,
+            107,
+            60,
+            71,
+            39,
+            97,
+            151,
+            44,
+            143,
+            94,
+            249,
+            95,
+            29,
+            246,
+            238,
+            235,
+            13,
+            255,
+            94,
+            35,
+            37,
+            155,
+            46,
+            10
+          ]
+        },
+        "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "revokedCertIds": [],
+          "revokedNodeKeys": []
+        },
+        "myOrgIds": [
+          "org-a"
+        ],
+        "verifierIsSuperPeer": false,
+        "now": 1800000000,
+        "expect": {
+          "ok": false,
+          "orgIds": [],
+          "reason": "bad-signature"
+        }
+      },
+      {
+        "name": "a certificate shown by another node",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            248,
+            114,
+            198,
+            201,
+            129,
+            157,
+            165,
+            90,
+            14,
+            215,
+            24,
+            227,
+            98,
+            69,
+            121,
+            130,
+            2,
+            50,
+            178,
+            153,
+            176,
+            190,
+            110,
+            160,
+            149,
+            189,
+            10,
+            217,
+            151,
+            63,
+            125,
+            112,
+            91,
+            75,
+            207,
+            64,
+            44,
+            19,
+            220,
+            214,
+            36,
+            107,
+            60,
+            71,
+            39,
+            97,
+            151,
+            44,
+            143,
+            94,
+            249,
+            95,
+            29,
+            246,
+            238,
+            235,
+            13,
+            255,
+            94,
+            35,
+            37,
+            155,
+            46,
+            10
+          ]
+        },
+        "peerId": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "revokedCertIds": [],
+          "revokedNodeKeys": []
+        },
+        "myOrgIds": [
+          "org-a"
+        ],
+        "verifierIsSuperPeer": false,
+        "now": 1800000000,
+        "expect": {
+          "ok": false,
+          "orgIds": [],
+          "reason": "peer-mismatch"
+        }
+      },
+      {
+        "name": "an expired certificate",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800000000
+          },
+          "signature": [
+            240,
+            6,
+            125,
+            239,
+            160,
+            99,
+            18,
+            202,
+            248,
+            234,
+            213,
+            249,
+            103,
+            190,
+            125,
+            109,
+            54,
+            213,
+            80,
+            35,
+            88,
+            247,
+            53,
+            45,
+            163,
+            169,
+            36,
+            144,
+            14,
+            150,
+            236,
+            40,
+            139,
+            220,
+            135,
+            88,
+            211,
+            113,
+            25,
+            43,
+            243,
+            112,
+            173,
+            37,
+            233,
+            117,
+            134,
+            14,
+            172,
+            129,
+            72,
+            193,
+            62,
+            244,
+            88,
+            12,
+            147,
+            92,
+            58,
+            78,
+            171,
+            255,
+            183,
+            5
+          ]
+        },
+        "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "revokedCertIds": [],
+          "revokedNodeKeys": []
+        },
+        "myOrgIds": [
+          "org-a"
+        ],
+        "verifierIsSuperPeer": false,
+        "now": 1800000000,
+        "expect": {
+          "ok": false,
+          "orgIds": [],
+          "reason": "expired"
+        }
+      },
+      {
+        "name": "a revoked certificate",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            248,
+            114,
+            198,
+            201,
+            129,
+            157,
+            165,
+            90,
+            14,
+            215,
+            24,
+            227,
+            98,
+            69,
+            121,
+            130,
+            2,
+            50,
+            178,
+            153,
+            176,
+            190,
+            110,
+            160,
+            149,
+            189,
+            10,
+            217,
+            151,
+            63,
+            125,
+            112,
+            91,
+            75,
+            207,
+            64,
+            44,
+            19,
+            220,
+            214,
+            36,
+            107,
+            60,
+            71,
+            39,
+            97,
+            151,
+            44,
+            143,
+            94,
+            249,
+            95,
+            29,
+            246,
+            238,
+            235,
+            13,
+            255,
+            94,
+            35,
+            37,
+            155,
+            46,
+            10
+          ]
+        },
+        "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "revokedCertIds": [
+            "cert-1"
+          ],
+          "revokedNodeKeys": []
+        },
+        "myOrgIds": [
+          "org-a"
+        ],
+        "verifierIsSuperPeer": false,
+        "now": 1800000000,
+        "expect": {
+          "ok": false,
+          "orgIds": [],
+          "reason": "revoked"
+        }
+      },
+      {
+        "name": "a banned node",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-2",
+            "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            244,
+            189,
+            224,
+            77,
+            241,
+            83,
+            120,
+            32,
+            229,
+            7,
+            52,
+            88,
+            133,
+            253,
+            100,
+            36,
+            45,
+            190,
+            25,
+            160,
+            186,
+            12,
+            37,
+            166,
+            117,
+            67,
+            251,
+            41,
+            201,
+            52,
+            164,
+            168,
+            213,
+            201,
+            231,
+            179,
+            194,
+            63,
+            37,
+            217,
+            132,
+            201,
+            54,
+            143,
+            116,
+            245,
+            235,
+            105,
+            192,
+            179,
+            182,
+            39,
+            102,
+            59,
+            183,
+            189,
+            87,
+            32,
+            0,
+            231,
+            18,
+            140,
+            16,
+            10
+          ]
+        },
+        "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "revokedCertIds": [],
+          "revokedNodeKeys": [
+            "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c"
+          ]
+        },
+        "myOrgIds": [
+          "org-a"
+        ],
+        "verifierIsSuperPeer": false,
+        "now": 1800000000,
+        "expect": {
+          "ok": false,
+          "orgIds": [],
+          "reason": "revoked"
+        }
+      },
+      {
+        "name": "an unknown issuer",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            111,
+            28,
+            145,
+            183,
+            0,
+            147,
+            191,
+            14,
+            189,
+            225,
+            192,
+            92,
+            184,
+            70,
+            216,
+            239,
+            236,
+            224,
+            197,
+            37,
+            169,
+            60,
+            68,
+            145,
+            117,
+            148,
+            108,
+            209,
+            222,
+            175,
+            61,
+            19,
+            55,
+            160,
+            206,
+            136,
+            92,
+            43,
+            34,
+            93,
+            72,
+            221,
+            99,
+            112,
+            143,
+            47,
+            246,
+            52,
+            62,
+            15,
+            185,
+            123,
+            135,
+            114,
+            164,
+            193,
+            160,
+            138,
+            154,
+            78,
+            254,
+            58,
+            65,
+            14
+          ]
+        },
+        "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "revokedCertIds": [],
+          "revokedNodeKeys": []
+        },
+        "myOrgIds": [
+          "org-a"
+        ],
+        "verifierIsSuperPeer": false,
+        "now": 1800000000,
+        "expect": {
+          "ok": false,
+          "orgIds": [],
+          "reason": "untrusted-issuer"
+        }
+      },
+      {
+        "name": "a member of an org I do not share",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-b"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            84,
+            16,
+            67,
+            23,
+            172,
+            224,
+            10,
+            190,
+            18,
+            128,
+            120,
+            140,
+            35,
+            211,
+            93,
+            48,
+            16,
+            122,
+            249,
+            0,
+            132,
+            43,
+            95,
+            223,
+            255,
+            31,
+            130,
+            147,
+            76,
+            125,
+            74,
+            128,
+            162,
+            219,
+            90,
+            17,
+            139,
+            50,
+            242,
+            102,
+            60,
+            131,
+            192,
+            189,
+            43,
+            88,
+            157,
+            25,
+            82,
+            66,
+            37,
+            36,
+            38,
+            67,
+            207,
+            124,
+            47,
+            76,
+            200,
+            89,
+            112,
+            87,
+            211,
+            10
+          ]
+        },
+        "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "revokedCertIds": [],
+          "revokedNodeKeys": []
+        },
+        "myOrgIds": [
+          "org-a"
+        ],
+        "verifierIsSuperPeer": false,
+        "now": 1800000000,
+        "expect": {
+          "ok": false,
+          "orgIds": [
+            "org-b"
+          ],
+          "reason": "no-shared-org"
+        }
+      },
+      {
+        "name": "an org key speaks for its own org only",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a",
+              "org-b"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            162,
+            185,
+            228,
+            49,
+            212,
+            28,
+            136,
+            103,
+            153,
+            8,
+            90,
+            181,
+            203,
+            100,
+            61,
+            198,
+            181,
+            207,
+            101,
+            168,
+            97,
+            208,
+            248,
+            16,
+            107,
+            236,
+            14,
+            4,
+            8,
+            220,
+            167,
+            229,
+            77,
+            114,
+            11,
+            176,
+            159,
+            25,
+            148,
+            170,
+            40,
+            58,
+            75,
+            8,
+            180,
+            37,
+            59,
+            190,
+            103,
+            222,
+            71,
+            243,
+            182,
+            238,
+            135,
+            159,
+            140,
+            194,
+            56,
+            158,
+            78,
+            123,
+            116,
+            8
+          ]
+        },
+        "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "revokedCertIds": [],
+          "revokedNodeKeys": []
+        },
+        "myOrgIds": [
+          "org-a",
+          "org-b"
+        ],
+        "verifierIsSuperPeer": false,
+        "now": 1800000000,
+        "expect": {
+          "ok": true,
+          "orgIds": [
+            "org-a"
+          ]
+        }
+      },
+      {
+        "name": "the super-peer speaks for the orgs it declares",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-b",
+              "org-a"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            54,
+            75,
+            65,
+            255,
+            179,
+            14,
+            220,
+            118,
+            49,
+            47,
+            177,
+            46,
+            141,
+            97,
+            75,
+            31,
+            75,
+            255,
+            214,
+            103,
+            15,
+            133,
+            37,
+            205,
+            91,
+            20,
+            229,
+            226,
+            226,
+            58,
+            66,
+            221,
+            233,
+            203,
+            84,
+            115,
+            80,
+            14,
+            219,
+            132,
+            255,
+            126,
+            20,
+            196,
+            167,
+            181,
+            8,
+            57,
+            12,
+            53,
+            220,
+            240,
+            96,
+            103,
+            252,
+            236,
+            162,
+            211,
+            52,
+            248,
+            109,
+            116,
+            236,
+            0
+          ]
+        },
+        "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "revokedCertIds": [],
+          "revokedNodeKeys": []
+        },
+        "myOrgIds": [
+          "org-a"
+        ],
+        "verifierIsSuperPeer": false,
+        "now": 1800000000,
+        "expect": {
+          "ok": true,
+          "orgIds": [
+            "org-b",
+            "org-a"
+          ]
+        }
+      },
+      {
+        "name": "a super-peer certificate needs no shared org",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+            "nodePublicKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+            "userId": "u-1",
+            "orgIds": [],
+            "superPeer": true,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            185,
+            102,
+            115,
+            254,
+            97,
+            150,
+            187,
+            200,
+            80,
+            67,
+            104,
+            235,
+            28,
+            69,
+            213,
+            210,
+            46,
+            196,
+            223,
+            209,
+            55,
+            148,
+            195,
+            103,
+            194,
+            0,
+            210,
+            8,
+            20,
+            39,
+            157,
+            123,
+            124,
+            136,
+            34,
+            246,
+            58,
+            190,
+            103,
+            20,
+            187,
+            243,
+            28,
+            92,
+            124,
+            181,
+            133,
+            225,
+            219,
+            100,
+            204,
+            208,
+            48,
+            44,
+            74,
+            187,
+            174,
+            212,
+            156,
+            125,
+            77,
+            196,
+            35,
+            10
+          ]
+        },
+        "peerId": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "revokedCertIds": [],
+          "revokedNodeKeys": []
+        },
+        "myOrgIds": [
+          "org-a"
+        ],
+        "verifierIsSuperPeer": false,
+        "now": 1800000000,
+        "expect": {
+          "ok": true,
+          "orgIds": []
+        }
+      },
+      {
+        "name": "a super-peer verifier accepts any member",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-b"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            84,
+            16,
+            67,
+            23,
+            172,
+            224,
+            10,
+            190,
+            18,
+            128,
+            120,
+            140,
+            35,
+            211,
+            93,
+            48,
+            16,
+            122,
+            249,
+            0,
+            132,
+            43,
+            95,
+            223,
+            255,
+            31,
+            130,
+            147,
+            76,
+            125,
+            74,
+            128,
+            162,
+            219,
+            90,
+            17,
+            139,
+            50,
+            242,
+            102,
+            60,
+            131,
+            192,
+            189,
+            43,
+            88,
+            157,
+            25,
+            82,
+            66,
+            37,
+            36,
+            38,
+            67,
+            207,
+            124,
+            47,
+            76,
+            200,
+            89,
+            112,
+            87,
+            211,
+            10
+          ]
+        },
+        "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "revokedCertIds": [],
+          "revokedNodeKeys": []
+        },
+        "myOrgIds": [],
+        "verifierIsSuperPeer": true,
+        "now": 1800000000,
+        "expect": {
+          "ok": true,
+          "orgIds": [
+            "org-b"
+          ]
+        }
+      },
+      {
+        "name": "no super-peer key on a LAN mesh",
+        "signed": {
+          "cert": {
+            "v": 1,
+            "id": "cert-1",
+            "iss": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+            "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a"
+            ],
+            "superPeer": false,
+            "iat": 1799999940,
+            "exp": 1800003600
+          },
+          "signature": [
+            7,
+            172,
+            227,
+            153,
+            21,
+            209,
+            41,
+            139,
+            34,
+            80,
+            127,
+            66,
+            198,
+            215,
+            49,
+            134,
+            39,
+            185,
+            0,
+            95,
+            207,
+            14,
+            155,
+            170,
+            134,
+            179,
+            88,
+            8,
+            149,
+            123,
+            101,
+            171,
+            85,
+            221,
+            102,
+            26,
+            35,
+            41,
+            197,
+            106,
+            121,
+            137,
+            127,
+            83,
+            21,
+            38,
+            140,
+            243,
+            109,
+            104,
+            209,
+            64,
+            174,
+            107,
+            214,
+            135,
+            109,
+            232,
+            49,
+            18,
+            63,
+            32,
+            142,
+            12
+          ]
+        },
+        "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "anchors": {
+          "orgKeys": [
+            [
+              "org-a",
+              "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+            ],
+            [
+              "org-b",
+              "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+            ]
+          ],
+          "superPeerKey": null,
+          "revokedCertIds": [],
+          "revokedNodeKeys": []
+        },
+        "myOrgIds": [
+          "org-a"
+        ],
+        "verifierIsSuperPeer": false,
+        "now": 1800000000,
+        "expect": {
+          "ok": false,
+          "orgIds": [],
+          "reason": "untrusted-issuer"
+        }
+      }
+    ],
+    "evaluations": [
+      {
+        "memberships": [],
+        "expect": {
+          "ok": false,
+          "reason": "no-membership"
+        }
+      },
+      {
+        "memberships": [
+          {
+            "cert": {
+              "v": 1,
+              "id": "cert-1",
+              "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+              "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+              "userId": "u-1",
+              "orgIds": [
+                "org-a"
+              ],
+              "superPeer": false,
+              "iat": 1799999940,
+              "exp": 1799999999
+            },
+            "signature": [
+              47,
+              68,
+              134,
+              84,
+              203,
+              214,
+              238,
+              84,
+              127,
+              130,
+              218,
+              78,
+              162,
+              179,
+              58,
+              158,
+              48,
+              79,
+              138,
+              148,
+              153,
+              42,
+              22,
+              167,
+              133,
+              137,
+              207,
+              199,
+              163,
+              219,
+              16,
+              119,
+              107,
+              224,
+              4,
+              255,
+              161,
+              155,
+              177,
+              50,
+              166,
+              174,
+              20,
+              1,
+              216,
+              181,
+              125,
+              244,
+              128,
+              79,
+              167,
+              157,
+              239,
+              187,
+              7,
+              147,
+              41,
+              242,
+              154,
+              190,
+              86,
+              107,
+              71,
+              11
+            ]
+          },
+          {
+            "cert": {
+              "v": 1,
+              "id": "c2",
+              "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+              "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+              "userId": "u-1",
+              "orgIds": [
+                "org-a"
+              ],
+              "superPeer": false,
+              "iat": 1799999940,
+              "exp": 1800003600
+            },
+            "signature": [
+              45,
+              227,
+              96,
+              174,
+              199,
+              97,
+              223,
+              87,
+              26,
+              133,
+              11,
+              225,
+              69,
+              129,
+              241,
+              43,
+              181,
+              155,
+              47,
+              156,
+              25,
+              247,
+              173,
+              89,
+              247,
+              7,
+              86,
+              129,
+              70,
+              185,
+              212,
+              39,
+              63,
+              1,
+              110,
+              179,
+              75,
+              17,
+              227,
+              88,
+              47,
+              80,
+              255,
+              68,
+              101,
+              250,
+              150,
+              26,
+              239,
+              102,
+              75,
+              46,
+              198,
+              135,
+              169,
+              131,
+              3,
+              167,
+              40,
+              168,
+              135,
+              57,
+              57,
+              2
+            ]
+          }
+        ],
+        "expect": {
+          "ok": true,
+          "peer": {
+            "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a"
+            ],
+            "superPeer": false
+          },
+          "grew": true
+        }
+      },
+      {
+        "memberships": [
+          {
+            "cert": {
+              "v": 1,
+              "id": "c2",
+              "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+              "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+              "userId": "u-1",
+              "orgIds": [
+                "org-a"
+              ],
+              "superPeer": false,
+              "iat": 1799999940,
+              "exp": 1800003600
+            },
+            "signature": [
+              45,
+              227,
+              96,
+              174,
+              199,
+              97,
+              223,
+              87,
+              26,
+              133,
+              11,
+              225,
+              69,
+              129,
+              241,
+              43,
+              181,
+              155,
+              47,
+              156,
+              25,
+              247,
+              173,
+              89,
+              247,
+              7,
+              86,
+              129,
+              70,
+              185,
+              212,
+              39,
+              63,
+              1,
+              110,
+              179,
+              75,
+              17,
+              227,
+              88,
+              47,
+              80,
+              255,
+              68,
+              101,
+              250,
+              150,
+              26,
+              239,
+              102,
+              75,
+              46,
+              198,
+              135,
+              169,
+              131,
+              3,
+              167,
+              40,
+              168,
+              135,
+              57,
+              57,
+              2
+            ]
+          }
+        ],
+        "expect": {
+          "ok": true,
+          "peer": {
+            "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a"
+            ],
+            "superPeer": false
+          },
+          "grew": false
+        }
+      },
+      {
+        "memberships": [
+          {
+            "cert": {
+              "v": 1,
+              "id": "c2",
+              "iss": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+              "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+              "userId": "u-1",
+              "orgIds": [
+                "org-a"
+              ],
+              "superPeer": false,
+              "iat": 1799999940,
+              "exp": 1800003600
+            },
+            "signature": [
+              45,
+              227,
+              96,
+              174,
+              199,
+              97,
+              223,
+              87,
+              26,
+              133,
+              11,
+              225,
+              69,
+              129,
+              241,
+              43,
+              181,
+              155,
+              47,
+              156,
+              25,
+              247,
+              173,
+              89,
+              247,
+              7,
+              86,
+              129,
+              70,
+              185,
+              212,
+              39,
+              63,
+              1,
+              110,
+              179,
+              75,
+              17,
+              227,
+              88,
+              47,
+              80,
+              255,
+              68,
+              101,
+              250,
+              150,
+              26,
+              239,
+              102,
+              75,
+              46,
+              198,
+              135,
+              169,
+              131,
+              3,
+              167,
+              40,
+              168,
+              135,
+              57,
+              57,
+              2
+            ]
+          },
+          {
+            "cert": {
+              "v": 1,
+              "id": "c3",
+              "iss": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+              "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+              "userId": "u-1",
+              "orgIds": [
+                "org-b"
+              ],
+              "superPeer": false,
+              "iat": 1799999940,
+              "exp": 1800003600
+            },
+            "signature": [
+              246,
+              230,
+              181,
+              33,
+              126,
+              207,
+              115,
+              165,
+              118,
+              20,
+              202,
+              31,
+              50,
+              210,
+              13,
+              76,
+              217,
+              26,
+              193,
+              92,
+              19,
+              218,
+              24,
+              136,
+              142,
+              1,
+              29,
+              10,
+              42,
+              220,
+              104,
+              171,
+              74,
+              152,
+              74,
+              108,
+              97,
+              20,
+              2,
+              181,
+              38,
+              218,
+              247,
+              8,
+              25,
+              32,
+              12,
+              3,
+              57,
+              152,
+              163,
+              49,
+              239,
+              198,
+              75,
+              152,
+              25,
+              78,
+              91,
+              66,
+              220,
+              169,
+              216,
+              0
+            ]
+          }
+        ],
+        "expect": {
+          "ok": true,
+          "peer": {
+            "peerId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+            "userId": "u-1",
+            "orgIds": [
+              "org-a",
+              "org-b"
+            ],
+            "superPeer": false
+          },
+          "grew": true
+        }
+      },
+      {
+        "memberships": [
+          {
+            "cert": {
+              "v": 1,
+              "id": "cert-1",
+              "iss": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
+              "nodePublicKey": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+              "userId": "u-1",
+              "orgIds": [
+                "org-a"
+              ],
+              "superPeer": false,
+              "iat": 1799999940,
+              "exp": 1800003600
+            },
+            "signature": [
+              111,
+              28,
+              145,
+              183,
+              0,
+              147,
+              191,
+              14,
+              189,
+              225,
+              192,
+              92,
+              184,
+              70,
+              216,
+              239,
+              236,
+              224,
+              197,
+              37,
+              169,
+              60,
+              68,
+              145,
+              117,
+              148,
+              108,
+              209,
+              222,
+              175,
+              61,
+              19,
+              55,
+              160,
+              206,
+              136,
+              92,
+              43,
+              34,
+              93,
+              72,
+              221,
+              99,
+              112,
+              143,
+              47,
+              246,
+              52,
+              62,
+              15,
+              185,
+              123,
+              135,
+              114,
+              164,
+              193,
+              160,
+              138,
+              154,
+              78,
+              254,
+              58,
+              65,
+              14
+            ]
+          }
+        ],
+        "expect": {
+          "ok": false,
+          "reason": "untrusted-issuer"
+        }
+      }
+    ],
+    "invites": [
+      {
+        "invite": {
+          "orgId": "org-a",
+          "orgPublicKey": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+          "token": "jeton-très-secret-éàü",
+          "exp": 1800000900
+        },
+        "encoded": "eyJvcmdJZCI6Im9yZy1hIiwib3JnUHVibGljS2V5IjoiOGE4OGUzZGQ3NDA5ZjE5NWZkNTJkYjJkM2NiYTVkNzJjYTY3MDliZjFkOTQxMjFiZjM3NDg4MDFiNDBmNmY1YyIsInRva2VuIjoiamV0b24tdHLDqHMtc2VjcmV0LcOpw6DDvCIsImV4cCI6MTgwMDAwMDkwMH0"
+      },
+      {
+        "invite": {
+          "orgId": "o",
+          "orgPublicKey": "ab",
+          "token": "t",
+          "exp": 1
+        },
+        "encoded": "eyJvcmdJZCI6Im8iLCJvcmdQdWJsaWNLZXkiOiJhYiIsInRva2VuIjoidCIsImV4cCI6MX0"
+      },
+      {
+        "invite": {
+          "orgId": "org-😀",
+          "orgPublicKey": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+          "token": "xy",
+          "exp": 1800000000
+        },
+        "encoded": "eyJvcmdJZCI6Im9yZy3wn5iAIiwib3JnUHVibGljS2V5IjoiODEzOTc3MGVhODdkMTc1ZjU2YTM1NDY2YzM0YzdlY2NjYjhkOGE5MWI0ZWUzN2EyNWRmNjBmNWI4ZmM5YjM5NCIsInRva2VuIjoieHkiLCJleHAiOjE4MDAwMDAwMDB9"
+      }
+    ],
+    "badInvites": [
+      {
+        "encoded": "n'importe quoi",
+        "expect": null
+      },
+      {
+        "encoded": "",
+        "expect": null
+      },
+      {
+        "encoded": "eyJvcmdJZCI6Im9yZy1hIiwib3JnUHVibGljS2V5IjoiIiwidG9rZW4iOiJ0IiwiZXhwIjoxfQ",
+        "expect": null
+      }
+    ],
+    "codes": [
+      {
+        "org": "org-key",
+        "joiner": "node-key",
+        "token": "token",
+        "code": "223526"
+      },
+      {
+        "org": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+        "joiner": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "token": "jeton-éà😀",
+        "code": "675052"
+      },
+      {
+        "org": "",
+        "joiner": "",
+        "token": "",
+        "code": "542581"
+      }
+    ],
+    "batchOps": [
+      {
+        "id": "op-0",
+        "hlc": {
+          "wall": 1000,
+          "counter": 0
+        },
+        "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "orgId": "org-a",
+        "entity": "Projects",
+        "entityId": "p0",
+        "kind": "upsert",
+        "fields": {
+          "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+        }
+      },
+      {
+        "id": "op-1",
+        "hlc": {
+          "wall": 1001,
+          "counter": 0
+        },
+        "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "orgId": "org-a",
+        "entity": "Projects",
+        "entityId": "p1",
+        "kind": "upsert",
+        "fields": {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      {
+        "id": "op-2",
+        "hlc": {
+          "wall": 1002,
+          "counter": 0
+        },
+        "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "orgId": "org-a",
+        "entity": "Projects",
+        "entityId": "p2",
+        "kind": "upsert",
+        "fields": {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      {
+        "id": "op-3",
+        "hlc": {
+          "wall": 1003,
+          "counter": 0
+        },
+        "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "orgId": "org-a",
+        "entity": "Projects",
+        "entityId": "p3",
+        "kind": "upsert",
+        "fields": {
+          "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+        }
+      },
+      {
+        "id": "op-4",
+        "hlc": {
+          "wall": 1004,
+          "counter": 0
+        },
+        "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "orgId": "org-a",
+        "entity": "Projects",
+        "entityId": "p4",
+        "kind": "upsert",
+        "fields": {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      {
+        "id": "op-5",
+        "hlc": {
+          "wall": 1005,
+          "counter": 0
+        },
+        "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "orgId": "org-a",
+        "entity": "Projects",
+        "entityId": "p5",
+        "kind": "upsert",
+        "fields": {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      {
+        "id": "op-6",
+        "hlc": {
+          "wall": 1006,
+          "counter": 0
+        },
+        "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "orgId": "org-a",
+        "entity": "Projects",
+        "entityId": "p6",
+        "kind": "upsert",
+        "fields": {
+          "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+        }
+      },
+      {
+        "id": "op-7",
+        "hlc": {
+          "wall": 1007,
+          "counter": 0
+        },
+        "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "orgId": "org-a",
+        "entity": "Projects",
+        "entityId": "p7",
+        "kind": "upsert",
+        "fields": {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      {
+        "id": "op-8",
+        "hlc": {
+          "wall": 1008,
+          "counter": 0
+        },
+        "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "orgId": "org-a",
+        "entity": "Projects",
+        "entityId": "p8",
+        "kind": "upsert",
+        "fields": {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      {
+        "id": "op-9",
+        "hlc": {
+          "wall": 1009,
+          "counter": 0
+        },
+        "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "orgId": "org-a",
+        "entity": "Projects",
+        "entityId": "p9",
+        "kind": "upsert",
+        "fields": {
+          "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+        }
+      },
+      {
+        "id": "op-10",
+        "hlc": {
+          "wall": 1010,
+          "counter": 0
+        },
+        "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "orgId": "org-a",
+        "entity": "Projects",
+        "entityId": "p10",
+        "kind": "upsert",
+        "fields": {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      {
+        "id": "op-11",
+        "hlc": {
+          "wall": 1011,
+          "counter": 0
+        },
+        "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+        "orgId": "org-a",
+        "entity": "Projects",
+        "entityId": "p11",
+        "kind": "upsert",
+        "fields": {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      }
+    ],
+    "batches": [
+      {
+        "max": 100,
+        "sizes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "max": 400,
+        "sizes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "max": 1000,
+        "sizes": [
+          3,
+          3,
+          2,
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "max": 100000,
+        "sizes": [
+          12
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "msg": {
+          "t": "pull",
+          "sinceHlc": null,
+          "have": {
+            "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c": {
+              "wall": 5,
+              "counter": 1
+            },
+            "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c": {
+              "wall": 3,
+              "counter": 0
+            }
+          }
+        },
+        "json": "{\"t\":\"pull\",\"sinceHlc\":null,\"have\":{\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\":{\"wall\":5,\"counter\":1},\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\":{\"wall\":3,\"counter\":0}}}"
+      },
+      {
+        "msg": {
+          "t": "pull",
+          "sinceHlc": null
+        },
+        "json": "{\"t\":\"pull\",\"sinceHlc\":null}"
+      },
+      {
+        "msg": {
+          "t": "pull",
+          "sinceHlc": {
+            "wall": 9,
+            "counter": 2
+          }
+        },
+        "json": "{\"t\":\"pull\",\"sinceHlc\":{\"wall\":9,\"counter\":2}}"
+      },
+      {
+        "msg": {
+          "t": "ops",
+          "ops": [
+            {
+              "id": "op-0",
+              "hlc": {
+                "wall": 1000,
+                "counter": 0
+              },
+              "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+              "orgId": "org-a",
+              "entity": "Projects",
+              "entityId": "p0",
+              "kind": "upsert",
+              "fields": {
+                "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+              }
+            },
+            {
+              "id": "op-1",
+              "hlc": {
+                "wall": 1001,
+                "counter": 0
+              },
+              "nodeId": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+              "actorId": "user-9",
+              "orgId": "org-a",
+              "entity": "Projects",
+              "entityId": "p1",
+              "kind": "upsert",
+              "fields": {
+                "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              }
+            }
+          ]
+        },
+        "json": "{\"t\":\"ops\",\"ops\":[{\"id\":\"op-0\",\"hlc\":{\"wall\":1000,\"counter\":0},\"nodeId\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"orgId\":\"org-a\",\"entity\":\"Projects\",\"entityId\":\"p0\",\"kind\":\"upsert\",\"fields\":{\"name\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}},{\"id\":\"op-1\",\"hlc\":{\"wall\":1001,\"counter\":0},\"nodeId\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"actorId\":\"user-9\",\"orgId\":\"org-a\",\"entity\":\"Projects\",\"entityId\":\"p1\",\"kind\":\"upsert\",\"fields\":{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}}]}"
+      }
+    ]
+  },
+  "secretBox": [
+    {
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "plaintext": "",
+      "sealed": "0101305df938cafaccf7141070356e7025b4dfc392b996d2540b63fa5fd4dffe24d26d609f51698473"
+    },
+    {
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "plaintext": "ascii",
+      "sealed": "0170ff115a28d73a4e88913dc2976554d8103052666f45dfe62f78dd6de9cbdd3dad3e50950048425192a5c298f4"
+    },
+    {
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "plaintext": "héllo 😀 — mot de passe",
+      "sealed": "018e67d2b2aaccf3ba0d29b1e52a96ce7992ab983af92acc99727389a4fa1c1afe6d600b86621c8e1f42a0d889927fd5683710f61d8522a87661064005020465919225af7d"
+    }
   ]
 }

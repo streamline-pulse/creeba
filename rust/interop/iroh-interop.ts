@@ -1,11 +1,15 @@
 import { CreebaSync } from "../../packages/core/src/index.ts";
-import { IrohMdnsTransport } from "../../packages/iroh-mdns/src/index.ts";
+import { IrohMdnsTransport, generateSecretKey, publicKeyOf } from "../../packages/iroh-mdns/src/index.ts";
+import { MeshSync, bytesToHex, nobleCrypto, signMembership, type MeshMsg } from "../../packages/mesh/src/index.ts";
+import { MemoryOpStore, MemoryProjection, OpLog, type Op } from "../../packages/oplog/src/index.ts";
 
 /**
  * Live interop between the TypeScript iroh transport and the Rust one: the
  * Rust peer dials a TypeScript ticket, a TypeScript peer dials a Rust ticket,
  * then both discover each other over mDNS. Each side checks the other's
- * payload, raw bytes included.
+ * payload, raw bytes included. Last, a TypeScript mesh and a Rust mesh, each
+ * holding a certificate signed on its own side by the same org key, trust
+ * each other and converge their journals.
  *
  *   bun rust/interop/iroh-interop.ts            # builds and runs the Rust example
  *   CREEBA_INTEROP_BIN=path bun rust/interop/iroh-interop.ts
@@ -104,6 +108,86 @@ async function round(name: string, serviceType: string, mode: "ts-listens" | "ru
   }
 }
 
+async function meshRound(name: string, serviceType: string) {
+  const org = nobleCrypto.generateSecretKey() as number[];
+  const orgPublicKey = await nobleCrypto.publicKeyOf(org);
+  const secretKey = generateSecretKey();
+  const nodeId = publicKeyOf(secretKey);
+  const now = Math.floor(Date.now() / 1000);
+  const membership = await signMembership(org, {
+    v: 1,
+    id: "ts-cert",
+    iss: orgPublicKey,
+    nodePublicKey: nodeId,
+    userId: "ts",
+    orgIds: ["org-a"],
+    superPeer: false,
+    iat: now - 60,
+    exp: now + 3_600,
+  });
+
+  const store = new MemoryOpStore();
+  const projection = new MemoryProjection();
+  let onLocal: (op: Op) => void = () => {};
+  let seq = 0;
+  const oplog = new OpLog(store, nodeId, {
+    newId: () => `ts-${++seq}`,
+    now: () => Date.now(),
+    onLocalOp: (op) => {
+      if (op.kind === "upsert") void projection.upsert(op.entity, op.entityId, op.fields);
+      onLocal(op);
+    },
+  });
+  const ready = oplog.init();
+  const transport = new IrohMdnsTransport<MeshMsg>({ serviceType, secretKey });
+  const sync = new CreebaSync<MeshMsg>({
+    transport,
+    identity: { userId: "ts", metadata: { memberships: [membership] } },
+    topic: TOPIC,
+  });
+  const mesh = new MeshSync({
+    sync,
+    journal: { ready, list: (o) => store.list(o), apply: (op) => oplog.applyRemote(op, projection) },
+    anchors: () => ({ orgKeys: new Map([["org-a", orgPublicKey]]), superPeerKey: null }),
+    myOrgIds: () => ["org-a"],
+    catchUpIntervalMs: null,
+  });
+  onLocal = (op) => mesh.onLocalOp(op);
+  sync.on("peer", (peer) => void mesh.onPeer(peer));
+  sync.on("peers", (peers) => void mesh.onPeers(peers));
+  sync.on("data", (msg, from) => {
+    if (from) void mesh.onData(msg, from);
+  });
+  await sync.start();
+  await ready;
+  await oplog.record({
+    entity: "Projects",
+    entityId: "from-ts",
+    kind: "upsert",
+    fields: { name: "écrit en TypeScript" },
+    orgId: "org-a",
+  });
+
+  const ticket = (transport as unknown as { ticket: string }).ticket;
+  const peer = rust(["mesh", ticket, bytesToHex(org)]);
+  try {
+    await withTimeout(
+      (async () => {
+        while (projection.row("Projects", "from-rust")?.name !== "écrit en Rust")
+          await new Promise((r) => setTimeout(r, 100));
+      })(),
+      `${name}: the Rust op`,
+    );
+    if (mesh.peers()[0]?.userId !== "rust") throw new Error(`${name}: the Rust peer was not trusted`);
+    const code = await withTimeout(peer.child.exited, `${name}: the Rust peer`);
+    if (code !== 0) throw new Error(`${name}: the Rust peer exited with ${code}`);
+    console.log(`  ok  ${name}`);
+  } finally {
+    peer.child.kill();
+    sync.destroy();
+  }
+}
+
 const rounds: [string, string, "ts-listens" | "rust-listens" | "mdns"][] = [
   ["Rust dials a TypeScript ticket", "cbi1", "ts-listens"],
   ["TypeScript dials a Rust ticket", "cbi2", "rust-listens"],
@@ -118,6 +202,12 @@ for (const [name, serviceType, mode] of rounds) {
     failed += 1;
     console.error(`  KO  ${name}: ${(err as Error).message}`);
   }
+}
+try {
+  await meshRound("A TypeScript mesh and a Rust mesh trust each other and converge", "cbi4");
+} catch (err) {
+  failed += 1;
+  console.error(`  KO  mesh: ${(err as Error).message}`);
 }
 console.log(failed === 0 ? "iroh interop: all rounds passed" : `iroh interop: ${failed} round(s) failed`);
 process.exit(failed === 0 ? 0 : 1);
