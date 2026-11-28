@@ -55,3 +55,32 @@ jobs:
 
       - name: test
         run: cargo test --workspace --locked
+        env:
+          CREEBA_SKIP_MDNS: "1"
+
+  interop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build the Rust peer
+        run: cargo build --locked --manifest-path rust/Cargo.toml -p creeba-iroh --example interop
+
+      - name: TypeScript and Rust over iroh
+        run: bun rust/interop/iroh-interop.ts
+        env:
+          CREEBA_INTEROP_BIN: rust/target/debug/examples/interop
+          CREEBA_SKIP_MDNS: "1"

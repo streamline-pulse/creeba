@@ -20,8 +20,10 @@ pulls Prisma).
 ### Rust crates
 
 The core and the op-log also exist in Rust, under [`rust/`](./rust), speaking the same
-wire format: `creeba-core` (codec, presence, memory and composite transports) and
-`creeba-oplog` (hybrid logical clock, field-level LWW, compaction). Both are checked
+wire format: `creeba-core` (codec, presence, memory and composite transports),
+`creeba-oplog` (hybrid logical clock, field-level LWW, compaction) and `creeba-iroh`
+(the iroh + mDNS transport, interoperable with `creeba-iroh-mdns`: same ALPN, framing and
+mDNS record; checked live by `bun rust/interop/iroh-interop.ts`). Both are checked
 against the golden vectors of [`rust/interop/vectors.json`](./rust/interop/vectors.json),
 produced by the TypeScript packages (`bun rust/interop/vectors.ts`); a TypeScript test
 fails if the packages drift from them.

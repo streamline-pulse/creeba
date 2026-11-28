@@ -1,0 +1,16 @@
+[package]
+name = "creeba-iroh"
+description = "Creeba transport over iroh: encrypted QUIC with holepunching and relays, LAN discovery over mDNS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+creeba-core = { path = "../creeba-core", version = "0.1.0" }
+iroh = "1"
+iroh-tickets = "1"
+mdns-sd = "0"
+tokio.workspace = true
+tracing = "0.1"
