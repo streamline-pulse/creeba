@@ -1,0 +1,26 @@
+# Brief — Creeba comme bien public numérique (registre DPGA)
+
+Contexte : FormKrafter prépare son dossier pour le registre des Digital Public Goods (soumission sur `app.digitalpublicgoods.net`). Creeba (`streamline-pulse/creeba`, MIT, paquets npm `@streamline-pulse/creeba-{core,ws,mesh,iroh-mdns,expo,oplog,oplog-prisma}`, docs `creeba.com`) candidate en parallèle : couche P2P local-first pour applications TypeScript, éprouvée en production dans Pulse Insight (synchronisation LAN/hors-ligne du poste de collecte). Objectif : un dossier `docs/dpg/` en anglais, un fichier par indicateur, chaque affirmation pointant vers une preuve dans le dépôt (fichier, test, rapport) — jamais une intention.
+
+## Les neuf indicateurs, adaptés à Creeba
+
+1. **Relevance to SDGs** — l'argument est la connectivité : Creeba fait fonctionner des applications de service public **sans réseau fiable ni serveur central** (découverte mDNS sur LAN, QUIC avec holepunching, op-log convergent). ODD 9 (infrastructure résiliente) en premier, ODD 16 en appui (continuité des services administratifs dans des contextes à connectivité intermittente — citer l'usage réel dans Pulse Insight pour la collecte de terrain). Page `docs/dpg/01-sdg-relevance.md`.
+2. **Open licence** — MIT en racine et sur les 7 paquets (vérifié). Produire le rapport des dépendances (`bunx license-checker` ou équivalent) et le joindre ; point d'attention : les briques natives (iroh en MIT/Apache-2.0, iroh-ffi côté Expo, Prisma en Apache-2.0) sont toutes ouvertes — le dire explicitement, c'est la première question d'un évaluateur sur un projet avec du natif.
+3. **Clear ownership** — titulaire « Streamline Pulse » (copyright 2026), scope npm `@streamline-pulse`, domaine `creeba.com`, dépôt GitHub. Ajouter une section *Governance* au README (qui décide, où se prennent les décisions, comment contribuer).
+4. **Platform independence** — bien séparer deux choses. (a) Portabilité : le cœur n'a **aucune dépendance native** (Bun, Node, navigateur, React Native), les transports sont enfichables, le natif ne fuit jamais dans les environnements qui ne le supportent pas — c'est l'architecture même du dépôt, la documenter telle quelle. (b) Absence de service obligatoire : **aucun SaaS, aucune clé d'API** ; le seul point externe est le réseau de relais iroh utilisé par défaut pour le holepunching — documenter qu'il est optionnel (LAN pur via mDNS sans relais) et **auto-hébergeable** (iroh-relay est open source), sinon l'évaluateur y verra une dépendance propriétaire cachée.
+5. **Documentation** — le site Astro (`docs/`, publié via `docs.yml`) doit couvrir : installation, architecture en couches (core / transports / oplog), modèle de convergence (horloge logique hybride, LWW), sécurité (chiffrement QUIC, identités), et les trois exemples `examples/creeba-chat-{electrobun,elysia,expo}` comme parcours guidés.
+6. **Mechanism for extracting data** — l'argument s'écrit tout seul : **les données ne quittent jamais l'application** ; le réseau ne transporte que des payloads opaques, la persistance appartient à l'app (op-log dans sa propre base via le binding Prisma). L'extraction, c'est la base de l'application hôte + le journal d'opérations, tous deux en formats ouverts. Page `docs/dpg/06-data-extraction.md` avec le schéma de l'op-log.
+7. **Privacy & applicable laws** — aucune télémétrie, aucun appel réseau vers Streamline Pulse (le vérifier paquet par paquet et le dire), chiffrement de bout en bout au transport (QUIC/iroh), clés générées et stockées localement ; la conformité RGPD/lois locales relève de l'application hôte — poser la frontière de responsabilité par écrit.
+8. **Standards & best practices** — lister avec références : QUIC (RFC 9000), mDNS/DNS-SD (RFC 6762/6763), horloges logiques hybrides (papier HLC), semver, CI (`ci.yml`), releases (`release.yml`). Ajouter `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant) et `SECURITY.md` (canal de signalement) — **les trois manquent aujourd'hui** et sont demandés explicitement.
+9. **Do no harm by design** — Creeba est une couche de transport/synchronisation, pas une plateforme de contenu : *data privacy & security* (chiffré par défaut, pas de stockage central, surface d'écoute documentée), *inappropriate content* et *harassment* : non applicables — le dire, sans esquiver la question du mésusage (toute couche P2P peut transporter n'importe quoi ; la réponse est : payloads opaques, responsabilité applicative, pas de fonction d'anonymisation ni d'évasion).
+
+## Nettoyage avant soumission
+
+- `@streamline-pulse/creeba-expo` est en 0.1.0 quand tout le reste est en 6.0.0 : aligner, ou assumer par écrit un cycle de version distinct (un écart inexpliqué fait désordre dans un dossier).
+- Vérifier que `creeba.com` sert bien la dernière version des docs et que chaque page citée dans le dossier existe.
+
+## Soumission
+
+Sur `app.digitalpublicgoods.net` (connexion GitHub) : remplir le formulaire indicateur par indicateur en copiant les pages `docs/dpg/`, et conserver l'export de soumission dans `docs/dpg/submission.json`. La revue DPGA se fait sur pièces publiques : tout ce qui est cité doit être visible depuis le dépôt ou le site de docs.
+
+Contraintes maison : commits sur `v1` puis merge ; pas de trailer *Co-Authored-By* ; commentaires de code minimaux ; messages d'erreur en anglais.
