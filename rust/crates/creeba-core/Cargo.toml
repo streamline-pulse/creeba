@@ -5,6 +5,10 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+readme = "README.md"
+homepage = "https://github.com/streamline-pulse/creeba/tree/main/rust/crates/creeba-core#readme"
+keywords = ["p2p", "presence", "local-first", "transport"]
+categories = ["network-programming", "asynchronous"]
 
 [dependencies]
 async-trait.workspace = true
