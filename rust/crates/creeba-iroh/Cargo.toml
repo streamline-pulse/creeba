@@ -5,6 +5,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+publish = false
 readme = "README.md"
 homepage = "https://github.com/streamline-pulse/creeba/tree/main/rust/crates/creeba-iroh#readme"
 keywords = ["p2p", "iroh", "quic", "mdns", "local-first"]
