@@ -49,14 +49,17 @@ pub struct MembershipVerdict {
     pub ok: bool,
     pub org_ids: Vec<String>,
     pub reason: Option<RejectionReason>,
+    /// Only the super-peer key makes a super-peer, whatever a certificate claims.
+    pub super_peer: bool,
 }
 
 impl MembershipVerdict {
-    fn accepted(org_ids: Vec<String>) -> Self {
+    fn accepted(org_ids: Vec<String>, super_peer: bool) -> Self {
         Self {
             ok: true,
             org_ids,
             reason: None,
+            super_peer,
         }
     }
 
@@ -65,6 +68,7 @@ impl MembershipVerdict {
             ok: false,
             org_ids,
             reason: Some(reason),
+            super_peer: false,
         }
     }
 }
@@ -148,11 +152,11 @@ pub fn verify_membership(signed: &SignedMembership, opts: &VerifyOptions<'_>) ->
     if opts.anchors.super_peer_key.as_ref() == Some(iss) {
         let org_ids = signed.cert.org_ids.clone();
         if signed.cert.super_peer {
-            return MembershipVerdict::accepted(org_ids);
+            return MembershipVerdict::accepted(org_ids, true);
         }
         let shared = opts.verifier_is_super_peer || org_ids.iter().any(|o| mine.contains(o));
         return if shared {
-            MembershipVerdict::accepted(org_ids)
+            MembershipVerdict::accepted(org_ids, false)
         } else {
             MembershipVerdict::refused(org_ids, RejectionReason::NoSharedOrg)
         };
@@ -170,5 +174,5 @@ pub fn verify_membership(signed: &SignedMembership, opts: &VerifyOptions<'_>) ->
     if !opts.verifier_is_super_peer && !authorized.iter().any(|o| mine.contains(o)) {
         return MembershipVerdict::refused(authorized, RejectionReason::NoSharedOrg);
     }
-    MembershipVerdict::accepted(authorized)
+    MembershipVerdict::accepted(authorized, false)
 }

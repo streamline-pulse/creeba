@@ -82,7 +82,7 @@ describe("interop iroh ↔ JS pur", () => {
       crypto: nobleCrypto,
     });
 
-    expect(verdict).toEqual({ ok: true, orgIds: ["org-a"] });
+    expect(verdict).toEqual({ ok: true, orgIds: ["org-a"], superPeer: false });
   });
 
   it("et réciproquement : signé en JS pur, accepté par un nœud iroh", async () => {
@@ -113,6 +113,6 @@ describe("interop iroh ↔ JS pur", () => {
       crypto: irohCrypto,
     });
 
-    expect(verdict).toEqual({ ok: true, orgIds: ["org-a"] });
+    expect(verdict).toEqual({ ok: true, orgIds: ["org-a"], superPeer: false });
   });
 });

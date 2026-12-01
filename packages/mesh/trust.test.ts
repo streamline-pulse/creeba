@@ -4,6 +4,7 @@ import {
   decodeInvite,
   encodeInvite,
   nobleCrypto,
+  PeerTrust,
   randomCertId,
   signMembership,
   verifyMembership,
@@ -96,7 +97,7 @@ describe("certificats — signature et péremption", () => {
       crypto,
     });
 
-    expect(verdict).toEqual({ ok: true, orgIds: ["org-a"] });
+    expect(verdict).toEqual({ ok: true, orgIds: ["org-a"], superPeer: false });
   });
 
   it("refuse un certificat altéré (la signature ne couvre plus le contenu)", async () => {
@@ -206,7 +207,7 @@ describe("certificats — autorité", () => {
       crypto,
     });
 
-    expect(verdict).toEqual({ ok: true, orgIds: ["org-a"] }); // org-b écarté
+    expect(verdict).toEqual({ ok: true, orgIds: ["org-a"], superPeer: false }); // org-b écarté
   });
 
   it("refuse un émetteur inconnu des ancres", async () => {
@@ -254,7 +255,7 @@ describe("certificats — autorité", () => {
       crypto,
     });
 
-    expect(verdict).toEqual({ ok: true, orgIds: ["org-a"] });
+    expect(verdict).toEqual({ ok: true, orgIds: ["org-a"], superPeer: false });
   });
 
   it("un cert `superPeer` est accepté sans partager d'org", async () => {
@@ -294,7 +295,7 @@ describe("certificats — autorité", () => {
     expect(await verifyMembership(signed, opts)).toMatchObject({ ok: false });
     expect(
       await verifyMembership(signed, { ...opts, verifierIsSuperPeer: true }),
-    ).toEqual({ ok: true, orgIds: ["org-a"] });
+    ).toEqual({ ok: true, orgIds: ["org-a"], superPeer: false });
   });
 
   it("un super-pair vérificateur accepte aussi un cert signé par une clé d'org", async () => {
@@ -311,7 +312,7 @@ describe("certificats — autorité", () => {
       crypto,
     });
 
-    expect(verdict).toEqual({ ok: true, orgIds: ["org-a"] });
+    expect(verdict).toEqual({ ok: true, orgIds: ["org-a"], superPeer: false });
   });
 });
 
@@ -417,5 +418,38 @@ describe("pairing", () => {
     expect(confirmationCode("org-key", "node-key", "token")).toBe(code);
     expect(confirmationCode("org-key", "autre-node", "token")).not.toBe(code);
     expect(confirmationCode("org-key", "node-key", "autre-token")).not.toBe(code);
+  });
+});
+
+describe("confiance des pairs — portée et retrait", () => {
+  it("une clé d'org ne fait pas d'un pair un super-pair", async () => {
+    const orgA = await keypair();
+    const node = await keypair();
+    const trust = new PeerTrust({
+      anchors: () => anchors({ orgKeys: new Map([["org-a", orgA.publicKey]]) }),
+      myOrgIds: () => ["org-a"],
+      now: () => NOW,
+    });
+    const result = await trust.evaluate(node.publicKey, [
+      await issue(orgA, node.publicKey, { superPeer: true }),
+    ]);
+    expect(result.ok).toBe(true);
+    expect(result.ok && result.peer.superPeer).toBe(false);
+  });
+
+  it("un pair dont le certificat est révoqué n'est plus de confiance", async () => {
+    const orgA = await keypair();
+    const node = await keypair();
+    const revoked = new Set<string>();
+    const trust = new PeerTrust({
+      anchors: () => anchors({ orgKeys: new Map([["org-a", orgA.publicKey]]), revokedNodeKeys: revoked }),
+      myOrgIds: () => ["org-a"],
+      now: () => NOW,
+    });
+    const cert = await issue(orgA, node.publicKey);
+    expect((await trust.evaluate(node.publicKey, [cert])).ok).toBe(true);
+    revoked.add(node.publicKey);
+    expect((await trust.evaluate(node.publicKey, [cert])).ok).toBe(false);
+    expect(trust.has(node.publicKey)).toBe(false);
   });
 });

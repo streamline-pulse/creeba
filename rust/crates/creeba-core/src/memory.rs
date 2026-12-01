@@ -120,6 +120,18 @@ impl NetworkInner {
     }
 
     fn join(&self, peer: &str, topic: &str) {
+        let moving = self
+            .members()
+            .get(peer)
+            .is_some_and(|m| m.topic.as_deref().is_some_and(|t| t != topic));
+        if moving {
+            if let Some(me) = self.transport_of(peer) {
+                for other in self.roommates(peer) {
+                    other.close(peer);
+                    me.close(&other.id);
+                }
+            }
+        }
         match self.members().get_mut(peer) {
             Some(member) => member.topic = Some(topic.to_string()),
             None => return,

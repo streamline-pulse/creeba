@@ -106,6 +106,7 @@ struct Inner {
     options: IrohOptions,
     alpn: Vec<u8>,
     endpoint: OnceLock<Endpoint>,
+    starting: tokio::sync::Mutex<()>,
     public_key: OnceLock<String>,
     connections: Mutex<HashMap<PeerId, PeerConn>>,
     dialing: Mutex<HashSet<PeerId>>,
@@ -136,7 +137,9 @@ impl Inner {
     }
 
     fn spawn(self: &Arc<Self>, task: impl std::future::Future<Output = ()> + Send + 'static) {
-        lock(&self.tasks).push(tokio::spawn(task));
+        let mut tasks = lock(&self.tasks);
+        tasks.retain(|t| !t.is_finished());
+        tasks.push(tokio::spawn(task));
     }
 
     fn ticket(&self) -> Option<String> {
@@ -192,20 +195,24 @@ impl Inner {
         let Ok((send, recv)) = streams else {
             return;
         };
-        if self.destroyed() || taken(self) {
-            conn.close(VarInt::from_u32(0), b"dup");
-            return;
-        }
         let id = conn.stable_id();
         let (writer, queue) = mpsc::unbounded_channel();
-        lock(&self.connections).insert(
-            peer.clone(),
-            PeerConn {
-                conn: conn.clone(),
-                id,
-                writer,
-            },
-        );
+        {
+            let mut connections = lock(&self.connections);
+            if self.destroyed() || peer == self.public_key() || connections.contains_key(&peer) {
+                drop(connections);
+                conn.close(VarInt::from_u32(0), b"dup");
+                return;
+            }
+            connections.insert(
+                peer.clone(),
+                PeerConn {
+                    conn: conn.clone(),
+                    id,
+                    writer,
+                },
+            );
+        }
         self.spawn(write_loop(send, queue));
         let reader = self.clone();
         let reading = peer.clone();
@@ -428,6 +435,7 @@ impl IrohTransport {
                 options,
                 alpn,
                 endpoint: OnceLock::new(),
+                starting: tokio::sync::Mutex::new(()),
                 public_key: OnceLock::new(),
                 connections: Mutex::new(HashMap::new()),
                 dialing: Mutex::new(HashSet::new()),
@@ -472,6 +480,7 @@ impl IrohTransport {
 impl SyncTransport for IrohTransport {
     async fn start(&self) -> Result<String, TransportError> {
         let inner = &self.inner;
+        let _starting = inner.starting.lock().await;
         if let Some(id) = inner.public_key.get() {
             return Ok(id.clone());
         }

@@ -267,6 +267,43 @@ describe("op-log — convergence entre nœuds", () => {
     expect(a.projection.row("Projects", "p1")).toBeUndefined();
   });
 
+  it("une suppression ANTÉRIEURE arrivée tard n'efface pas une écriture plus récente", async () => {
+    const writer = node("w", 1_000);
+    const deleter = node("d", 1_000);
+    await Promise.all([writer.ready, deleter.ready]);
+    await writer.oplog.record({
+      entity: "Projects",
+      entityId: "p1",
+      kind: "upsert",
+      fields: { name: "ancien", note: "gardée ?" },
+    });
+    await push(writer, deleter);
+    await deleter.oplog.record({ entity: "Projects", entityId: "p1", kind: "delete" });
+    writer.tick(5_000);
+    await writer.oplog.record({
+      entity: "Projects",
+      entityId: "p1",
+      kind: "upsert",
+      fields: { name: "récent" },
+    });
+    const ops = [...(await writer.store.list()), ...(await deleter.store.list())];
+    const unique = [...new Map(ops.map((o) => [o.id, o])).values()];
+    const del = unique.find((o) => o.kind === "delete")!;
+    const writes = unique.filter((o) => o.kind === "upsert");
+
+    const first = node("x");
+    const second = node("y");
+    await Promise.all([first.ready, second.ready]);
+    for (const op of [...writes, del]) await first.oplog.applyRemote(op, first.projection);
+    for (const op of [writes[0], del, writes[1]]) await second.oplog.applyRemote(op, second.projection);
+    const replayed = new MemoryProjection();
+    await replay(unique, replayed);
+
+    expect(first.projection.row("Projects", "p1")).toEqual({ name: "récent" });
+    expect(second.projection.row("Projects", "p1")).toEqual({ name: "récent" });
+    expect(replayed.row("Projects", "p1")).toEqual({ name: "récent" });
+  });
+
   it("trois nœuds convergent vers le même état", async () => {
     const a = node("a");
     const b = node("b");

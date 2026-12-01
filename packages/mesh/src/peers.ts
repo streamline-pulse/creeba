@@ -74,11 +74,15 @@ export class PeerTrust {
         continue;
       }
       verdict.orgIds.forEach((o) => orgs.add(o));
-      if (signed.cert.superPeer) superPeer = true;
+      if (verdict.superPeer) superPeer = true;
       userId = signed.cert.userId;
     }
 
-    if (orgs.size === 0 && !superPeer) return { ok: false, reason: lastReason };
+    if (orgs.size === 0 && !superPeer) {
+      // A peer trusted a moment ago whose certificates expired or were revoked is trusted no more.
+      this.trusted.delete(peerId);
+      return { ok: false, reason: lastReason };
+    }
 
     const existing = this.trusted.get(peerId);
     // "Grew" gates the expensive catch-up: a re-announcement that brings nothing

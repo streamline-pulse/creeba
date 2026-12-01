@@ -101,10 +101,12 @@ impl PeerTrust {
                     orgs.push(org);
                 }
             }
-            super_peer |= signed.cert.super_peer;
+            super_peer |= verdict.super_peer;
             user_id = signed.cert.user_id.clone();
         }
         if orgs.is_empty() && !super_peer {
+            // A peer trusted a moment ago whose certificates expired or were revoked is trusted no more.
+            self.trusted.shift_remove(peer_id);
             return TrustResult::Refused(Refusal::Rejected(last));
         }
         let grew = self

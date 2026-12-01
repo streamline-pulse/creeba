@@ -253,3 +253,52 @@ fn batches_stay_under_the_bound_and_keep_the_order() {
     assert!(batches.iter().any(|b| b.len() == 1 && b[0] == big));
     assert!(batch_by_size::<serde_json::Value>(&[], 100).is_empty());
 }
+
+fn trust_of(
+    org: &Key,
+    revoked: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+) -> creeba_mesh::PeerTrust {
+    let org_key = org.public.clone();
+    creeba_mesh::PeerTrust::new(
+        std::sync::Arc::new(move || TrustAnchors {
+            org_keys: [("org-a".to_string(), org_key.clone())].into(),
+            revoked_node_keys: revoked.lock().unwrap().iter().cloned().collect(),
+            ..Default::default()
+        }),
+        std::sync::Arc::new(|| vec!["org-a".to_string()]),
+        false,
+        std::sync::Arc::new(Ed25519),
+        std::sync::Arc::new(|| NOW),
+    )
+}
+
+#[test]
+fn an_org_key_does_not_make_a_super_peer() {
+    let org = keypair();
+    let node = keypair();
+    let mut trust = trust_of(&org, Default::default());
+    let signed = issue(&org, &node.public, |c| c.super_peer = true);
+    match trust.evaluate(&node.public, &[signed]) {
+        creeba_mesh::TrustResult::Trusted { peer, .. } => assert!(!peer.super_peer),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn a_revoked_peer_is_trusted_no_more() {
+    let org = keypair();
+    let node = keypair();
+    let revoked = std::sync::Arc::new(std::sync::Mutex::new(vec![]));
+    let mut trust = trust_of(&org, revoked.clone());
+    let signed = issue(&org, &node.public, |_| {});
+    assert!(matches!(
+        trust.evaluate(&node.public, std::slice::from_ref(&signed)),
+        creeba_mesh::TrustResult::Trusted { .. }
+    ));
+    revoked.lock().unwrap().push(node.public.clone());
+    assert!(matches!(
+        trust.evaluate(&node.public, &[signed]),
+        creeba_mesh::TrustResult::Refused(_)
+    ));
+    assert!(!trust.has(&node.public));
+}

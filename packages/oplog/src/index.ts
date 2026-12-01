@@ -199,9 +199,30 @@ export class OpLog {
 
     if (op.kind === "delete") {
       if (!beats(state.deletedHlc)) return false;
+      const outliving = Object.entries(state.fields).filter(([, s]) => !beats(s));
       await projection.remove(op.entity, op.entityId);
       await this.store.saveDeletedHlc(op.entity, op.entityId, stamp);
       await this.store.append(op);
+      if (outliving.length > 0) {
+        // Fields written after this delete outlive it, as when the delete arrives first.
+        const journal = await this.store.list();
+        const values: Record<string, unknown> = {};
+        for (const [field, s] of outliving) {
+          const source = journal.find(
+            (o) =>
+              o.kind === "upsert" &&
+              o.entity === op.entity &&
+              o.entityId === op.entityId &&
+              o.nodeId === s.nodeId &&
+              o.hlc.wall === s.hlc.wall &&
+              o.hlc.counter === s.hlc.counter &&
+              field in o.fields,
+          );
+          if (source) values[field] = source.fields[field];
+        }
+        if (Object.keys(values).length > 0)
+          await projection.upsert(op.entity, op.entityId, values);
+      }
       return true;
     }
 

@@ -112,6 +112,9 @@ fn trust_verdicts_match_the_typescript_ones() {
             },
         );
         let mut got = json!({ "ok": verdict.ok, "orgIds": verdict.org_ids });
+        if verdict.ok {
+            got["superPeer"] = json!(verdict.super_peer);
+        }
         if let Some(reason) = verdict.reason {
             got["reason"] = serde_json::to_value(reason).unwrap();
         }

@@ -293,11 +293,39 @@ impl<S: OpStore> OpLog<S> {
             if !beats(state.deleted.as_ref()) {
                 return Ok(false);
             }
+            let outliving: Vec<(&String, &Stamp)> = state
+                .fields
+                .iter()
+                .filter(|(_, s)| !beats(Some(s)))
+                .collect();
             projection.remove(&op.entity, &op.entity_id).await?;
             self.store
                 .save_deleted_stamp(&op.entity, &op.entity_id, &stamp)
                 .await?;
             self.store.append(op).await?;
+            if !outliving.is_empty() {
+                // Fields written after this delete outlive it, as when the delete arrives first.
+                let journal = self.store.list(None).await?;
+                let mut values = Fields::new();
+                for (field, s) in outliving {
+                    let source = journal.iter().find(|o| {
+                        o.kind == OpKind::Upsert
+                            && o.entity == op.entity
+                            && o.entity_id == op.entity_id
+                            && o.node_id == s.node_id
+                            && o.hlc == s.hlc
+                            && o.fields.contains_key(field)
+                    });
+                    if let Some(value) = source.and_then(|o| o.fields.get(field)) {
+                        values.insert(field.clone(), value.clone());
+                    }
+                }
+                if !values.is_empty() {
+                    projection
+                        .upsert(&op.entity, &op.entity_id, &values)
+                        .await?;
+                }
+            }
             return Ok(true);
         }
         let winning: Fields = op

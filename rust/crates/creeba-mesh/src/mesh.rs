@@ -399,6 +399,7 @@ impl MeshSync {
                 }
             }
         }
+        lock(&self.inner.evaluating).retain(|id, _| peers.iter().any(|p| &p.peer_id == id));
         for peer in peers {
             self.on_peer(peer).await;
         }

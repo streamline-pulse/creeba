@@ -5183,6 +5183,10 @@
                 "note": "a-68",
                 "size": "b-54"
               },
+              "p2": {
+                "size": "a-65",
+                "name": "a-52"
+              },
               "p3": {
                 "size": "c-76",
                 "name": "b-79"
@@ -5222,13 +5226,18 @@
         "b": {
           "tables": {
             "Projects": {
-              "p2": {
-                "name": "a-52",
-                "size": "a-65"
-              },
               "p0": {
+                "size": "b-54",
                 "name": "c-60",
                 "note": "a-68"
+              },
+              "p2": {
+                "size": "a-65",
+                "name": "a-52"
+              },
+              "p3": {
+                "name": "b-79",
+                "size": "c-76"
               }
             }
           },
@@ -5282,10 +5291,12 @@
                 "size": "a-65"
               },
               "p0": {
+                "name": "c-60",
                 "size": "b-54",
                 "note": "a-68"
               },
               "p3": {
+                "size": "c-76",
                 "name": "b-79"
               }
             }
@@ -7499,7 +7510,8 @@
           "ok": true,
           "orgIds": [
             "org-a"
-          ]
+          ],
+          "superPeer": false
         }
       },
       {
@@ -8388,7 +8400,8 @@
           "ok": true,
           "orgIds": [
             "org-a"
-          ]
+          ],
+          "superPeer": false
         }
       },
       {
@@ -8501,7 +8514,8 @@
           "orgIds": [
             "org-b",
             "org-a"
-          ]
+          ],
+          "superPeer": false
         }
       },
       {
@@ -8608,7 +8622,8 @@
         "now": 1800000000,
         "expect": {
           "ok": true,
-          "orgIds": []
+          "orgIds": [],
+          "superPeer": true
         }
       },
       {
@@ -8717,7 +8732,8 @@
           "ok": true,
           "orgIds": [
             "org-b"
-          ]
+          ],
+          "superPeer": false
         }
       },
       {

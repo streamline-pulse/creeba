@@ -55,7 +55,8 @@ export type RejectionReason =
   | "no-shared-org";
 
 export type MembershipVerdict =
-  | { ok: true; orgIds: string[] }
+  /** `superPeer` holds only when the super-peer key signed a super-peer certificate. */
+  | { ok: true; orgIds: string[]; superPeer: boolean }
   | { ok: false; orgIds: string[]; reason: RejectionReason };
 
 export interface VerifyOptions {
@@ -160,9 +161,11 @@ export async function verifyMembership(
 
   if (anchors.superPeerKey && iss === anchors.superPeerKey) {
     const orgIds = signed.cert.orgIds;
-    if (signed.cert.superPeer) return { ok: true, orgIds };
+    if (signed.cert.superPeer) return { ok: true, orgIds, superPeer: true };
     const shared = verifierIsSuperPeer || orgIds.some((o) => mine.has(o));
-    return shared ? { ok: true, orgIds } : { ok: false, orgIds, reason: "no-shared-org" };
+    return shared
+      ? { ok: true, orgIds, superPeer: false }
+      : { ok: false, orgIds, reason: "no-shared-org" };
   }
 
   const authorized = signed.cert.orgIds.filter(
@@ -172,5 +175,5 @@ export async function verifyMembership(
     return { ok: false, orgIds: [], reason: "untrusted-issuer" };
   if (!verifierIsSuperPeer && !authorized.some((o) => mine.has(o)))
     return { ok: false, orgIds: authorized, reason: "no-shared-org" };
-  return { ok: true, orgIds: authorized };
+  return { ok: true, orgIds: authorized, superPeer: false };
 }

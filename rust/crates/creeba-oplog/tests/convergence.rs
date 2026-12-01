@@ -256,3 +256,60 @@ async fn catching_up_after_a_cut_sends_only_the_delta() {
     assert_eq!(b.row("p1"), Some(json!({ "name": "avant" })));
     assert_eq!(b.row("p2"), Some(json!({ "name": "pendant" })));
 }
+
+#[tokio::test]
+async fn an_older_delete_arriving_late_spares_a_newer_write() {
+    let writer = Node::new("w").await;
+    let deleter = Node::new("d").await;
+    writer
+        .write("p1", json!({ "name": "ancien", "note": "gardée ?" }))
+        .await;
+    push(&writer, &deleter).await;
+    deleter.remove("p1").await;
+    writer.tick(5_000);
+    writer.write("p1", json!({ "name": "récent" })).await;
+    let mut all = writer.ops().await;
+    for op in deleter.ops().await {
+        if !all.iter().any(|o| o.id == op.id) {
+            all.push(op);
+        }
+    }
+    let delete = all
+        .iter()
+        .find(|o| o.kind == OpKind::Delete)
+        .unwrap()
+        .clone();
+    let writes: Vec<Op> = all
+        .iter()
+        .filter(|o| o.kind == OpKind::Upsert)
+        .cloned()
+        .collect();
+
+    let first = Node::new("x").await;
+    let second = Node::new("y").await;
+    for op in [writes[0].clone(), writes[1].clone(), delete.clone()] {
+        first
+            .oplog
+            .apply_remote(&op, first.projection.as_ref())
+            .await
+            .unwrap();
+    }
+    for op in [writes[0].clone(), delete, writes[1].clone()] {
+        second
+            .oplog
+            .apply_remote(&op, second.projection.as_ref())
+            .await
+            .unwrap();
+    }
+    let replayed = MemoryProjection::default();
+    replay(&all, &replayed).await.unwrap();
+
+    assert_eq!(first.row("p1"), Some(json!({ "name": "récent" })));
+    assert_eq!(second.row("p1"), Some(json!({ "name": "récent" })));
+    assert_eq!(
+        replayed
+            .row("Projects", "p1")
+            .map(|f| serde_json::to_value(f).unwrap()),
+        Some(json!({ "name": "récent" }))
+    );
+}
