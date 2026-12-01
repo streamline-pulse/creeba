@@ -1,5 +1,12 @@
 # creeba-chat-elysia
 
+## 0.1.10
+
+### Patch Changes
+
+- @streamline-pulse/creeba-core@7.0.1
+- @streamline-pulse/creeba-iroh-mdns@7.0.1
+
 ## 0.1.9
 
 ### Patch Changes
