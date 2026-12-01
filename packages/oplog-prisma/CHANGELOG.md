@@ -1,5 +1,12 @@
 # @streamline-pulse/creeba-oplog-prisma
 
+## 7.0.1
+
+### Patch Changes
+
+- Updated dependencies [b3028ed]
+  - @streamline-pulse/creeba-oplog@7.0.1
+
 ## 7.0.0
 
 ### Patch Changes
