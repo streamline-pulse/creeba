@@ -45,7 +45,7 @@ onLocalOp((op) => sync.broadcast(op))
 sync.on('data', (op) => oplog.applyRemote(op, projection))
 ```
 
-`as unknown as PrismaLike` ne sert qu’à rassurer TypeScript : tous les clients Prisma conviennent.
+`as unknown as PrismaLike` ne sert qu’à rassurer TypeScript : tous les clients Prisma conviennent. Il est nécessaire jusqu’à la version 7.0.1 ; les versions suivantes acceptent le client tel quel.
 
 - **`model`** est le nom que vous utilisez dans votre code (`prisma.products`), et **`entity`** celui du schéma (`Products`).
 - **`orgField`** est le champ qui dit à quelle organisation la ligne appartient.

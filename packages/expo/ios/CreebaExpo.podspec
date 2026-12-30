@@ -8,7 +8,7 @@ Pod::Spec.new do |s|
   s.summary        = package["description"]
   s.license        = "MIT"
   s.author         = "Creeba"
-  s.homepage       = "https://github.com/DATAGNIKAN/creeba"
+  s.homepage       = "https://github.com/streamline-pulse/creeba"
   # iroh-ffi 1.0 requires iOS 17.5 (see Package.swift).
   s.platforms      = { :ios => "17.5" }
   s.swift_version  = "5.9"
