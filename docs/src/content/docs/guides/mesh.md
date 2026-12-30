@@ -1,132 +1,165 @@
 ---
-title: Trust with the mesh
-description: Membership certificates verified offline, org scoping, catch-up and gossip.
+title: Who may come in
+description: Give each device a signed card, check it without internet, and only share what concerns it.
 ---
 
-The [core](../core/) moves payloads and the [op-log](../oplog/) makes state
-converge — but neither asks *who is on the other end*. `@streamline-pulse/creeba-mesh`
-answers that, and then runs the protocol on top: scoping, catch-up and gossip.
+On a local network, any device can knock. With `creeba-mesh`, each one shows a card signed by your organisation. The others check it on the spot, without a server and without internet.
 
-## A node is a key pair
+```bash
+bun add @streamline-pulse/creeba-mesh
+```
 
-Identity is an ed25519 key pair; the public key (hex) is the node-id peers see.
-The default implementation is **pure JavaScript**, so it runs on Bun, Node,
-browsers and React Native alike:
+## The keys
+
+Your organisation has a key, and so does each device. The secret part never leaves its owner. The public part serves as an identifier.
 
 ```ts
 import { nobleCrypto } from '@streamline-pulse/creeba-mesh'
 
-const secretKey = await nobleCrypto.generateSecretKey()  // persist this
-const nodeId = await nobleCrypto.publicKeyOf(secretKey)
+const orgSecret = await nobleCrypto.generateSecretKey()
+const orgKey = await nobleCrypto.publicKeyOf(orgSecret)
 ```
 
-If the node already holds an ed25519 identity — `creeba-iroh-mdns` for instance —
-plug it in instead of carrying a second key pair. Same node-id, same signatures:
+Keep `orgSecret` in a safe place: whoever holds it can sign cards.
+
+On a device, use the same key for the transport and for the card. That is how the others know the card belongs to the device showing it:
 
 ```ts
-import { generateSecretKey, publicKeyOf, sign, verify } from '@streamline-pulse/creeba-iroh-mdns'
+import { generateSecretKey, IrohMdnsTransport, publicKeyOf } from '@streamline-pulse/creeba-iroh-mdns'
 
-const irohCrypto = { generateSecretKey, publicKeyOf, sign, verify }
+const deviceSecret = generateSecretKey() // once, then keep it on the device
+const deviceId = publicKeyOf(deviceSecret)
+const transport = new IrohMdnsTransport({ secretKey: deviceSecret })
 ```
 
-## Membership, verified offline
-
-A `MembershipCert` is **self-contained**: an issuer vouches for a node, for a set
-of orgs, until an expiry. Verification needs local **trust anchors** and nothing
-else — no directory, no CA, no round-trip. A laptop with no internet still tells
-friend from stranger.
+## Sign a card
 
 ```ts
-import { signMembership, verifyMembership } from '@streamline-pulse/creeba-mesh'
+import { randomCertId, signMembership } from '@streamline-pulse/creeba-mesh'
 
-const signed = await signMembership(orgSecretKey, {
+const now = Math.floor(Date.now() / 1000)
+
+const card = await signMembership(orgSecret, {
   v: 1,
-  iss: orgPublicKey,        // an org key vouches for ITS org only
-  nodePublicKey: joinerId,
-  userId,
-  orgIds: ['org-a'],
+  id: randomCertId(),
+  iss: orgKey,
+  nodePublicKey: deviceId,
+  userId: 'ama',
+  orgIds: ['shop'],
   superPeer: false,
-  iat: now, exp: now + 30 * 24 * 3600,
+  iat: now,
+  exp: now + 30 * 24 * 3600,
 })
-
-const verdict = await verifyMembership(signed, {
-  peerId: joinerId,
-  anchors: { orgKeys: new Map([['org-a', orgPublicKey]]), superPeerKey: null },
-  myOrgIds: ['org-a'],
-  now,
-})
-// { ok: true, orgIds: ['org-a'] } — or { ok: false, reason: 'expired' }
 ```
 
-`orgIds` in the verdict are the orgs the certificate is **authoritative** for,
-not the ones it claims: an org key that vouches for someone else's org is simply
-ignored.
+This card lets the device `deviceId` into `shop` for thirty days. Dates are in seconds. To hand it to a new device, see [Add a device](/guides/pairing/).
 
-An optional `superPeerKey` is a global authority — useful when a cloud node
-relays between sites — but it stays *optional*: a LAN-only mesh has none.
-
-### Revocation
-
-Give certificates an `id` (`randomCertId()`) and you can drop one without
-banning the node — a re-issued device, a rotated key. `revokedNodeKeys` is the
-blunter tool: every certificate naming that node is refused.
+## Check a card
 
 ```ts
-anchors.revokedCertIds = new Set([oldCert.id])
-anchors.revokedNodeKeys = new Set([stolenLaptopNodeId])
+import { verifyMembership, type TrustAnchors } from '@streamline-pulse/creeba-mesh'
+
+const anchors: TrustAnchors = {
+  orgKeys: new Map([['shop', orgKey]]),
+  superPeerKey: null,
+}
+
+const verdict = await verifyMembership(card, { peerId: deviceId, anchors, myOrgIds: ['shop'], now })
 ```
 
-## The protocol
+`verdict.ok` says yes or no. When it is no, `verdict.reason` says why:
 
-`MeshSync` wires trust to the journal: it evaluates peers, scopes operations by
-org, catches up on connect and gossips the rest. It owns none of the plumbing —
-the app keeps its transport, its journal and its own message types.
+| Reason | What it means |
+| --- | --- |
+| `bad-signature` | The card was altered, or signed with another key |
+| `peer-mismatch` | The card belongs to another device |
+| `expired` | Its end date has passed |
+| `revoked` | You have withdrawn it |
+| `untrusted-issuer` | You do not know the organisation that signed it |
+| `no-shared-org` | You have no organisation in common |
+
+## Withdraw a card
+
+A lost phone, a person who leaves: add them to your `anchors`.
 
 ```ts
-import { MeshSync } from '@streamline-pulse/creeba-mesh'
+anchors.revokedCertIds = new Set([card.cert.id!])  // this card only
+anchors.revokedNodeKeys = new Set([lostDeviceId])  // every card of this device
+```
+
+It is up to your app to pass this list on to the other devices. A device that has not received it still accepts the card until its end date: prefer short dates, and renew them.
+
+## Share the journal between members
+
+`MeshSync` puts everything together: it checks the cards, sends each device only what concerns its organisations, and catches up what is missing.
+
+```ts
+import { CreebaSync } from '@streamline-pulse/creeba-core'
+import { MeshSync, type MeshMsg } from '@streamline-pulse/creeba-mesh'
+import { MemoryOpStore, MemoryProjection, OpLog } from '@streamline-pulse/creeba-oplog'
+
+const store = new MemoryOpStore()
+const data = new MemoryProjection()
+
+const sync = new CreebaSync<MeshMsg>({
+  transport,
+  identity: { userId: 'ama', metadata: { memberships: [card] } },
+  topic: 'my-shop',
+})
+
+const oplog = new OpLog(store, deviceId, {
+  newId: () => crypto.randomUUID(),
+  now: () => Date.now(),
+  onLocalOp: (op) => mesh.onLocalOp(op),
+})
 
 const mesh = new MeshSync({
-  sync,                                   // a CreebaSync
-  journal: {                              // your op-log, seen narrowly
-    ready,
-    list: (opts) => store.list(opts),
-    apply: (op) => oplog.applyRemote(op, projection),
+  sync,
+  journal: {
+    list: (options) => store.list(options),
+    apply: (op) => oplog.applyRemote(op, data),
   },
-  anchors: () => myAnchors,               // re-read at every evaluation
-  myOrgIds: () => myOrgs,
+  anchors: () => anchors,
+  myOrgIds: () => ['shop'],
 })
 
 sync.on('peer', (peer) => void mesh.onPeer(peer))
 sync.on('peers', (peers) => void mesh.onPeers(peers))
-sync.on('data', (msg, from) => from && void mesh.onData(msg, from))
-oplog.onLocalOp((op) => mesh.onLocalOp(op))
-mesh.start()                              // periodic catch-up
+sync.on('data', (message, from) => from && void mesh.onData(message, from))
+
+await oplog.init()
+mesh.start()
+await sync.start()
 ```
 
-`onData` returns `false` for anything that is not a mesh message, so your own
-messages keep flowing on the same channel.
-
-**Scoping.** Trust says who may talk; scoping says what they may hear. A peer
-trusted for org A never receives org B's operations, even as a legitimate member
-of the mesh. Only a super-peer carries everything.
-
-**Catch-up.** Trusting a peer triggers a pull *and* a push, so a device that was
-just paired receives its history immediately instead of waiting for a tick.
-Feeding `onPeers` matters here: a peer that disappears is forgotten, so when it
-comes back it is treated as new and catches up at once.
-
-**Gossip.** Applied operations are relayed to the other peers concerned, so two
-nodes that cannot see each other still converge through a common one. HLC dedup
-stops the propagation — it terminates even on a cyclic mesh.
-
-## Pairing
-
-Joining an org offline: the admin issues an invite (a string to copy — a QR code
-is just one way to render it), the joiner redeems it and asks a peer for a
-certificate. Security rests on the secret of the token; the six-digit
-`confirmationCode` is a human check against a wrong org or a wrong peer, not a
-second factor.
+Each change must say which organisation it belongs to. Without `orgId`, it stays on the device:
 
 ```ts
-import { encodeInvite, decodeInvite, confirmationCode } from '@streamline-pulse/creeba-mesh'
+const fields = { quantity: 11 }
+await data.upsert('Products', 'rice', fields)
+await oplog.record({ entity: 'Products', entityId: 'rice', kind: 'upsert', fields, orgId: 'shop' })
+```
+
+From there:
+
+- **A device comes back.** It says what it already has and receives only the rest.
+- **Two devices cannot see each other.** The changes go through a third one that sees both.
+- **A device belongs to two organisations.** What it hears from one is never passed on to a member of the other alone.
+
+`mesh.pullNow()` catches up at once, for a “Sync now” button. `mesh.status()` gives the number of admitted devices and the time of the last change received. Your own messages can share the same session: `mesh.onData` returns `false` for those that are not for it.
+
+## A device that relays everything
+
+If your organisations share a server, it can carry the changes of all of them. Give it a card with `superPeer: true`, signed with a key of its own, and put the public part of that key in `superPeerKey` on every device. On the server, pass `isSuperPeer: true` to `MeshSync`. You can do without it entirely.
+
+## Protect a secret in the journal
+
+Every member of an organisation reads its journal. For a password or an access key, encrypt the value first:
+
+```ts
+import { decryptSecret, encryptSecret, newSecretKey } from '@streamline-pulse/creeba-mesh'
+
+const key = newSecretKey() // to give only to the devices that need it
+const hidden = encryptSecret(key, 'printer password')
+const clear = decryptSecret(key, hidden)
 ```

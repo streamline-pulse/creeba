@@ -1,0 +1,42 @@
+---
+import Mark from './Mark.astro'
+import core from '../../../packages/core/package.json'
+
+const home = Astro.currentLocale === 'fr' ? '/fr/' : '/'
+---
+
+<div class="title">
+  <a class="site-title sl-flex" href={home}><Mark />Creeba</a>
+  <a class="version" href="https://github.com/streamline-pulse/creeba/releases" aria-label={`Version ${core.version}`}>{core.version}</a>
+</div>
+
+<style>
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .site-title {
+    align-items: center;
+    font-size: var(--sl-text-h4);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .site-title :global(svg) {
+    color: var(--pri);
+  }
+  .site-title :global(svg path:last-child) {
+    fill: var(--wait);
+  }
+  .version {
+    padding-top: 0.2rem;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+  }
+  .version:hover {
+    text-decoration: underline;
+  }
+</style>

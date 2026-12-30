@@ -1,0 +1,405 @@
+---
+import Mark from './Mark.astro'
+import core from '../../../packages/core/package.json'
+import { DATABASE, INSTALL } from '../lib/snippets'
+import '../styles/krafter.css'
+import '../styles/theme.css'
+import '../styles/home.css'
+
+interface Props {
+  lang: 'en' | 'fr'
+}
+
+const { lang } = Astro.props
+const fr = lang === 'fr'
+const base = fr ? '/fr/' : '/'
+const github = 'https://github.com/streamline-pulse/creeba'
+const say = (en: string, french: string) => (fr ? french : en)
+
+const title = say('Creeba: your devices agree, even offline', 'Creeba : vos appareils restent d’accord, même sans réseau')
+const description = say(
+  'Each device keeps its own data and swaps its changes directly with the others. The server is optional. For TypeScript and Rust, MIT licence.',
+  'Chaque appareil garde ses données et échange ses changements directement avec les autres. Le serveur est facultatif. Pour TypeScript et Rust, licence MIT.',
+)
+const devices = [
+  { name: say('The till', 'La caisse'), add: say('Add to the till', 'Ajouter à la caisse') },
+  { name: say('The storeroom', 'La réserve'), add: say('Add to the storeroom', 'Ajouter à la réserve') },
+]
+const ties = [
+  ['apart', say('Two different fields', 'Deux champs différents')],
+  ['same', say('The same field', 'Le même champ')],
+  ['late', say('A clock running late', 'Une horloge en retard')],
+]
+const guests = [
+  ['member', say('The till', 'La caisse')],
+  ['expired', say('An old card', 'Une carte périmée')],
+  ['stranger', say('A stranger', 'Un inconnu')],
+  ['lost', say('A stolen phone', 'Un téléphone volé')],
+]
+const roads = [
+  {
+    when: say('In the same place', 'Au même endroit'),
+    how: say(
+      'The devices find each other on the local network, even with no internet. The link is encrypted.',
+      'Les appareils se trouvent tout seuls sur le réseau local, même sans internet. La liaison est chiffrée.',
+    ),
+    code: 'creeba-iroh-mdns',
+  },
+  {
+    when: say('Far apart', 'À distance'),
+    how: say(
+      'A device reaches another it already knows, by its identifier. If no direct path opens, encrypted traffic goes through an iroh relay.',
+      'Un appareil en joint un autre qu’il connaît déjà, par son identifiant. Si aucun chemin direct ne s’ouvre, les échanges chiffrés passent par un relais iroh.',
+    ),
+    code: 'creeba-iroh-mdns',
+  },
+  {
+    when: say('Through your server', 'Par votre serveur'),
+    how: say(
+      'An ordinary WebSocket. Your server is one more device: it receives, keeps and passes on.',
+      'Un WebSocket ordinaire. Votre serveur est un appareil de plus : il reçoit, garde et transmet.',
+    ),
+    code: 'creeba-ws',
+  },
+  {
+    when: say('In your tests', 'Dans vos tests'),
+    how: say(
+      'A network held in memory, that you cut and bring back in one line. This page uses it.',
+      'Un réseau en mémoire, que vous coupez et rétablissez en une ligne. C’est celui de cette page.',
+    ),
+    code: 'creeba-core',
+  },
+]
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(base, Astro.site)} />
+    <meta property="og:image" content={new URL(fr ? '/og-fr.png' : '/og.png', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={new URL(base, Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL('/', Astro.site)} />
+    <link rel="alternate" hreflang="fr" href={new URL('/fr/', Astro.site)} />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline>
+      // The same choice as the documentation, kept under the same name.
+      ;(() => {
+        let stored = null
+        try {
+          stored = localStorage.getItem('starlight-theme')
+        } catch {}
+        const theme = stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light'
+      })()
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="w">
+        <div class="brand">
+          <a class="name" href={base}><Mark />Creeba</a>
+          <a class="version" href={`${github}/releases`} aria-label={`Version ${core.version}`}>{core.version}</a>
+        </div>
+        <nav>
+          <a href="#install">{say('Install', 'Installer')}</a>
+          <a href={`${base}getting-started/`}>Documentation</a>
+          <a href={github}>GitHub</a>
+        </nav>
+        <div class="tools">
+          <a
+            class="ic"
+            href={fr ? '/' : '/fr/'}
+            hreflang={fr ? 'en' : 'fr'}
+            lang={fr ? 'en' : 'fr'}
+            aria-label={fr ? 'English version' : 'Version française'}>{fr ? 'EN' : 'FR'}</a
+          >
+          <button class="ic" type="button" data-theme-toggle aria-label={say('Change theme', 'Changer de thème')}>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5"></circle>
+              <path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="w">
+        <h1>{say('Your devices agree, even offline.', 'Vos appareils restent d’accord, même sans réseau.')}</h1>
+        <div class="hero-text">
+          <p>
+            {
+              say(
+                'Each device keeps its own data and swaps its changes directly with the others. The server is optional. For TypeScript and Rust.',
+                'Chaque appareil garde ses données et échange ses changements directement avec les autres. Le serveur est facultatif. Pour TypeScript et Rust.',
+              )
+            }
+          </p>
+          <div>
+            <a class="btn" href="#install">{say('Install', 'Installer')}</a>
+            <a class="lk" href={`${base}getting-started/`}>{say('Read the first steps', 'Lire les premiers pas')}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section class="stage" aria-label={say('Demonstration: two devices', 'Démonstration : deux appareils')}>
+        <div class="w">
+          <div class="demo" id="demo" data-online="true">
+            {
+              devices.map(({ name, add }, i) => (
+                <div class="device">
+                  <div class="d-head">
+                    <h2>{name}</h2>
+                    <p id={`state-${i}`} role="status" />
+                  </div>
+                  <ul id={`list-${i}`} />
+                  <form data-add={i}>
+                    <input type="text" maxlength="40" autocomplete="off" aria-label={say('New item', 'Nouvel article')} placeholder={say('New item', 'Nouvel article')} />
+                    <button type="submit" aria-label={add}>
+                      {say('Add', 'Ajouter')}
+                    </button>
+                  </form>
+                </div>
+              ))
+            }
+            <div class="wire">
+              <span class="line"><i></i></span>
+              <p id="net" role="status">{say('Connected', 'Reliés')}</p>
+              <button id="cut" type="button" disabled>{say('Cut the network', 'Couper le réseau')}</button>
+              <span class="line"><i></i></span>
+            </div>
+          </div>
+          <p class="hint">
+            {
+              say(
+                'Cut the network, change something on each side, then bring it back. The real Creeba runs in this page; only the network is simulated.',
+                'Coupez le réseau, changez quelque chose de chaque côté, puis rétablissez-le. Le vrai Creeba tourne dans cette page ; seul le réseau est simulé.',
+              )
+            }
+          </p>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="w two">
+          <div>
+            <h2>{say('Every change is written down.', 'Chaque changement est noté.')}</h2>
+            <p class="lead">
+              {
+                say(
+                  'Each device keeps a journal. When two devices meet again, each asks the other only for what it is missing. Here is the journal of the demonstration above.',
+                  'Chaque appareil tient un journal. Quand deux appareils se retrouvent, chacun demande à l’autre seulement ce qui lui manque. Voici le journal de la démonstration ci-dessus.',
+                )
+              }
+            </p>
+            <a class="lk" href={`${base}guides/oplog/`}>{say('How the journal works', 'Comprendre le journal')}</a>
+          </div>
+          <div class="box">
+            <table class="journal">
+              <thead>
+                <tr>
+                  <th scope="col">{say('Time', 'Heure')}</th>
+                  <th scope="col">{say('From', 'Noté par')}</th>
+                  <th scope="col">{say('Change', 'Changement')}</th>
+                  <th scope="col">{say('Other device', 'Autre appareil')}</th>
+                </tr>
+              </thead>
+              <tbody id="journal"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec tinted">
+        <div class="w">
+          <h2 class="narrow">{say('What if two people change the same thing?', 'Et si deux personnes changent la même chose ?')}</h2>
+          <div class="seg">
+            {ties.map(([id, label]) => <button type="button" data-tie={id}>{label}</button>)}
+          </div>
+          <div class="tie">
+            <div>
+              <h3>{say('The till', 'La caisse')}, <span id="tie-time-0"></span></h3>
+              <p id="tie-0"></p>
+            </div>
+            <div>
+              <h3>{say('The storeroom', 'La réserve')}, <span id="tie-time-1"></span></h3>
+              <p id="tie-1"></p>
+            </div>
+            <div class="end">
+              <h3>{say('On both, afterwards', 'Sur les deux, ensuite')}</h3>
+              <p id="tie-end"></p>
+            </div>
+          </div>
+          <p class="tie-why" id="tie-why" role="status"></p>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="w">
+          <h2 class="narrow">{say('Whichever way is open.', 'Par le chemin qui est ouvert.')}</h2>
+          <p class="lead">
+            {
+              say(
+                'Your app does not change: only the transport does. You can use several at once.',
+                'Votre application ne change pas : seul le transport change. Vous pouvez en utiliser plusieurs à la fois.',
+              )
+            }
+          </p>
+          <dl class="roads">
+            {
+              roads.map(({ when, how, code }) => (
+                <div>
+                  <dt>{when}</dt>
+                  <dd>{how}</dd>
+                  <dd>
+                    <code>{code}</code>
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p><a class="lk" href={`${base}guides/transport/`}>{say('Choose a transport', 'Choisir un transport')}</a></p>
+        </div>
+      </section>
+
+      <section class="sec next">
+        <div class="w two">
+          <div>
+            <h2>{say('You decide who comes in.', 'Vous décidez qui entre.')}</h2>
+            <p class="lead">
+              {
+                say(
+                  'Each device carries a membership card signed by your organisation. The others check it on the spot, with no internet and no central directory. Who is at the door?',
+                  'Chaque appareil porte une carte de membre signée par votre organisation. Les autres la vérifient sur place, sans internet ni annuaire central. Qui se présente ?',
+                )
+              }
+            </p>
+            <div class="seg">
+              {guests.map(([id, label]) => <button type="button" data-guest={id}>{label}</button>)}
+            </div>
+            <p class="after"><a class="lk" href={`${base}guides/mesh/`}>{say('Give out and withdraw cards', 'Donner et retirer des cartes')}</a></p>
+          </div>
+          <div class="verdict" id="verdict" role="status"></div>
+        </div>
+      </section>
+
+      <section class="sec next">
+        <div class="w two">
+          <div>
+            <h2>{say('Your database stays yours.', 'Votre base reste la vôtre.')}</h2>
+            <p class="lead">
+              {
+                say(
+                  'With Prisma, you keep writing as before and each change enters the journal by itself. PostgreSQL, MySQL, SQLite, CockroachDB and MongoDB have their schema ready.',
+                  'Avec Prisma, vous écrivez comme avant et chaque changement entre tout seul dans le journal. PostgreSQL, MySQL, SQLite, CockroachDB et MongoDB ont leur schéma prêt.',
+                )
+              }
+            </p>
+            <p>{say('Something else? Two small interfaces to fill in.', 'Autre chose ? Deux petites interfaces à remplir.')}</p>
+            <p class="after"><a class="lk" href={`${base}guides/prisma/`}>{say('Connect your database', 'Brancher votre base')}</a></p>
+          </div>
+          <pre class="code" tabindex="0" set:html={DATABASE} />
+        </div>
+      </section>
+
+      <section class="sec next">
+        <div class="w two">
+          <h2>{say('TypeScript and Rust speak the same language.', 'TypeScript et Rust parlent la même langue.')}</h2>
+          <div>
+            <p class="big">
+              {
+                say(
+                  'An app in TypeScript and a program in Rust can swap changes directly. Both are tested against the same set of reference messages, then face to face over a real connection.',
+                  'Une application en TypeScript et un programme en Rust peuvent échanger leurs changements directement. Les deux sont testés sur les mêmes messages de référence, puis face à face sur une vraie connexion.',
+                )
+              }
+            </p>
+            <p class="after"><a class="lk" href={`${base}guides/rust/`}>{say('Read the Rust guide', 'Lire le guide Rust')}</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec next" id="install">
+        <div class="w two">
+          <div>
+            <h2>{say('Install', 'Installer')}</h2>
+            <p class="lead">{say('Choose where your app runs.', 'Choisissez où tourne votre application.')}</p>
+            <div class="seg" role="tablist" aria-label={say('Environment', 'Environnement')}>
+              {
+                INSTALL.map(({ id, en, fr: french }, i) => (
+                  <button type="button" role="tab" id={`tab-${id}`} aria-controls={`install-${id}`} data-install={id} aria-selected={String(i === 0)}>
+                    {fr ? french : en}
+                  </button>
+                ))
+              }
+            </div>
+            <p class="after"><a class="lk" href={`${base}getting-started/`}>{say('Read the first steps', 'Lire les premiers pas')}</a></p>
+          </div>
+          <div>
+            {
+              INSTALL.map(({ id, html }, i) => (
+                <div role="tabpanel" id={`install-${id}`} aria-labelledby={`tab-${id}`} hidden={i > 0}>
+                  <pre class="code" tabindex="0" set:html={html} />
+                  {id === 'expo' && (
+                    <p class="note">
+                      {say('The mobile module is not on npm yet: take it from the ', 'Le module mobile n’est pas encore sur npm : prenez-le dans le ')}
+                      <a class="lk" href={`${github}/tree/main/packages/expo`}>{say('repository', 'dépôt')}</a>.
+                    </p>
+                  )}
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="sec next">
+        <div class="w">
+          <div class="sister">
+            <div>
+              <h2>{say('Forms and screens to go with it.', 'Les formulaires et les écrans qui vont avec.')}</h2>
+              <p class="lead">
+                {
+                  say(
+                    'Two tools from the same house: FormKrafter for entering data, ViewKrafter for showing it.',
+                    'Deux outils de la même maison : FormKrafter pour saisir, ViewKrafter pour montrer.',
+                  )
+                }
+              </p>
+            </div>
+            <p class="sisters">
+              <a class="lk" href={fr ? 'https://formkrafter.com/fr/' : 'https://formkrafter.com'}>FormKrafter</a>
+              <a class="lk" href={fr ? 'https://viewkrafter.com/fr/' : 'https://viewkrafter.com'}>ViewKrafter</a>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="w">
+        <p>{say('Creeba, MIT licence. Published by Streamline Pulse.', 'Creeba, licence MIT. Publié par Streamline Pulse.')}</p>
+        <a href={`${base}getting-started/`}>Documentation</a>
+        <a href={github}>GitHub</a>
+        <a href="https://streamline-pulse.com">Streamline Pulse</a>
+      </div>
+    </footer>
+
+    <script>
+      import '../lib/home'
+    </script>
+  </body>
+</html>
