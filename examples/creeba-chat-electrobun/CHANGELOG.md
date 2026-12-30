@@ -1,5 +1,12 @@
 # creeba-chat-electrobun
 
+## 0.1.11
+
+### Patch Changes
+
+- @streamline-pulse/creeba-core@7.0.2
+- @streamline-pulse/creeba-iroh-mdns@7.0.2
+
 ## 0.1.10
 
 ### Patch Changes
