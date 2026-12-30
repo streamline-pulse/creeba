@@ -12,9 +12,16 @@ export interface PrismaDelegate {
   findMany: (args: unknown) => Promise<unknown[]>;
 }
 
+/**
+ * Deux choix rendent un `PrismaClient` généré assignable sans conversion :
+ * `$extends` est une MÉTHODE (paramètre comparé de façon bivariante, celui de
+ * Prisma étant plus étroit que `unknown`), et l'index est `any`, seul type
+ * d'index qu'une classe satisfait sans déclarer elle-même d'index.
+ */
 export interface PrismaLike {
-  $extends: (ext: unknown) => unknown;
-  [delegate: string]: unknown;
+  $extends(ext: unknown): unknown;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [delegate: string]: any;
 }
 
 export function delegate(db: PrismaLike, model: string): PrismaDelegate {

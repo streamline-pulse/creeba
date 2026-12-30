@@ -31,7 +31,8 @@
 		"access": "public"
 	},
 	"scripts": {
-		"build": "rm -rf dist && tsc -p tsconfig.build.json && node ../../scripts/fix-dts.mjs dist",
+		"build": "rm -rf dist && tsc -p tsconfig.build.json && node ../../scripts/fix-dts.mjs dist && bun run typecheck",
+		"typecheck": "tsc -p tsconfig.types.json",
 		"prepublishOnly": "cp ../../LICENSE . && bun run build"
 	},
 	"peerDependencies": {
