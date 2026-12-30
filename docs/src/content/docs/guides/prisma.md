@@ -45,7 +45,7 @@ onLocalOp((op) => sync.broadcast(op))
 sync.on('data', (op) => oplog.applyRemote(op, projection))
 ```
 
-`as unknown as PrismaLike` only reassures TypeScript: any Prisma client works.
+`as unknown as PrismaLike` only reassures TypeScript: any Prisma client works. It is needed up to version 7.0.1; later versions accept the client as it is.
 
 - **`model`** is the name you use in your code (`prisma.products`), and **`entity`** the name in the schema (`Products`).
 - **`orgField`** is the field that says which organisation the row belongs to.

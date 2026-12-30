@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["prisma_like.types.ts"]
+}

@@ -27,13 +27,17 @@
     "react-native",
     "p2p"
   ],
-  "repository": "https://github.com/DATAGNIKAN/creeba.git",
-  "bugs": {
-    "url": "https://github.com/DATAGNIKAN/creeba/issues"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/streamline-pulse/creeba.git",
+    "directory": "packages/expo"
   },
-  "author": "DATAGNI K. Armand Noël <datagni.k.armand.n@gmail.com> (DATAGNIKAN)",
+  "bugs": {
+    "url": "https://github.com/streamline-pulse/creeba/issues"
+  },
+  "author": "Streamline Pulse",
   "license": "MIT",
-  "homepage": "https://github.com/DATAGNIKAN/creeba#readme",
+  "homepage": "https://github.com/streamline-pulse/creeba/tree/main/packages/expo#readme",
   "peerDependencies": {
     "expo": "*",
     "react": "*",
