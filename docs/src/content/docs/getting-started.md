@@ -1,60 +1,72 @@
 ---
-title: Getting started
-description: Install Creeba and move your first payload between two peers.
+title: First steps
+description: Install Creeba and send a first change from one device to another.
 ---
 
-Creeba is a local-first P2P layer: local databases stay local, and the network
-only carries **opaque app payloads**. The message shape and its persistence
-belong to your application.
+Creeba links the devices that run your app. Each one keeps its own data, and they send their changes to each other directly. You decide what a change looks like and where it is saved: Creeba only carries it.
 
 ## Install
 
 ```bash
-# transport + core (Bun / desktop / server)
 bun add @streamline-pulse/creeba-core @streamline-pulse/creeba-iroh-mdns
-
-# convergence layer (optional)
-bun add @streamline-pulse/creeba-oplog
-bun add @streamline-pulse/creeba-oplog-prisma   # if you use Prisma
 ```
 
-## Move a payload
+The first package holds the logic. The second one finds the other devices on the local network and opens an encrypted link with them. It works with Bun and Node.
 
-The core is generic over the app payload `T`. You define your own message type
-and handle persistence yourself.
+## Send a first change
+
+Save this file as `device.ts`:
 
 ```ts
 import { CreebaSync } from '@streamline-pulse/creeba-core'
 import { IrohMdnsTransport } from '@streamline-pulse/creeba-iroh-mdns'
 
-interface ChatMessage { id: string; userId: string; body: string; ts: number }
+interface Change {
+  product: string
+  quantity: number
+}
 
-const sync = new CreebaSync<ChatMessage>({
-  transport: new IrohMdnsTransport<ChatMessage>(),
-  identity: { userId: 'abc', metadata: { name: 'alice' } },
-  topic: 'creeba-chat',
+const name = process.argv[2] ?? 'till'
+
+const sync = new CreebaSync<Change>({
+  transport: new IrohMdnsTransport<Change>(),
+  identity: { userId: name },
+  topic: 'my-shop',
 })
 
-sync.on('data', (message, from) => {/* received from a peer → persist + display */})
-sync.on('peer', (peer) => {/* a peer joined → good place to backfill history */})
-sync.on('status', (s) => {/* s.ready, s.publicKey */})
+sync.on('data', (change, from) => console.log(`${from?.userId} says`, change))
+sync.on('peer', (peer) => {
+  console.log(`${peer.userId} is here`)
+  sync.broadcast({ product: 'rice', quantity: 11 })
+})
 
-const { publicKey } = await sync.start() // bind + join the topic
-sync.broadcast({ id: '1', userId: 'abc', body: 'hi', ts: Date.now() })
+await sync.start()
 ```
 
-## Two layers, independent
+Then start it twice, in two terminals or on two computers of the same network:
 
-- **Transport + core** — move payloads between peers. See [Core](../guides/core/).
-- **Op-log** — add convergent state (HLC + LWW) when a message log isn't enough.
-  See [Convergence](../guides/oplog/).
+```bash
+bun device.ts till
+```
 
-Persistence is never part of a core — each app plugs its own store (DuckDB,
-`bun:sqlite`, `expo-sqlite`, Prisma…).
+```bash
+bun device.ts storeroom
+```
 
-## Discovery
+Each one greets the other, then prints the change it received. The `topic` is what brings them together: only devices with the same topic meet.
 
-Discovery in `creeba-iroh-mdns` is **mDNS = local network only**. The iroh
-connection itself traverses the internet (QUIC holepunch + relays) once a peer's
-ticket is known; WAN rendezvous is on the roadmap. See
-[Transports & discovery](../guides/transport/).
+## Catch up after a cut
+
+What you have just written sends each change once. A device that was off at that moment misses it. Two ways to deal with that:
+
+- **You keep the history yourself.** When a device arrives, ask it for what you are missing. See [Send and receive](/guides/core/).
+- **You use the journal.** Each change is written down, dated and replayed in the same order everywhere. See [The journal](/guides/oplog/).
+
+## Choose what comes next
+
+| You want to | Read |
+| --- | --- |
+| Keep a database in agreement on several devices | [The journal](/guides/oplog/) |
+| Let in only the devices of your organisation | [Who may come in](/guides/mesh/) |
+| Go through the internet or through your server | [Transports](/guides/transport/) |
+| Use Creeba in a mobile app | [Expo](/guides/expo/) |

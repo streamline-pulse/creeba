@@ -1,0 +1,33 @@
+/* The colours of Creeba: moss, shared by the home page and the documentation. */
+:root {
+  color-scheme: light;
+  --bg: #f7f8f3;
+  --fg: #20260f;
+  --mut: #566040;
+  --line: #d9deca;
+  --pri: #4a5f1c;
+  --on: #fff;
+  --sel: #e4ebcf;
+  --card: #fff;
+  --ink: #181e0b;
+  --k: #b9cf7f;
+  --s: #f0cf86;
+  --band: #4a5f1c;
+  --wait: #e0a92e;
+  --wait-soft: #f8e9c4;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #12160a;
+  --fg: #e9eddc;
+  --mut: #a9b38f;
+  --line: #2e3620;
+  --pri: #b9cf7f;
+  --on: #1a2208;
+  --sel: #2b3518;
+  --card: #1a200f;
+  --ink: #0b0e06;
+  --band: #3d4f18;
+  --wait: #f0cf86;
+  --wait-soft: #4a3a14;
+}

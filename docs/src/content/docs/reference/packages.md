@@ -1,45 +1,93 @@
 ---
 title: Packages
-description: The Creeba packages, what they do, and their native dependencies.
+description: What each Creeba package does, where it runs, and what it gives you.
 ---
 
-All packages are published under the `@streamline-pulse` scope.
+Take only what you need. The core is enough to exchange messages. The others add to it.
 
-| Package | What it is | Native deps |
-|---|---|---|
-| `@streamline-pulse/creeba-core` | Portable P2P core: identity, presence, peers, routing of opaque payloads over a pluggable `SyncTransport`. | none |
-| `@streamline-pulse/creeba-iroh-mdns` | Bun/Node transport: encrypted QUIC (iroh, holepunch + relay) with LAN discovery over mDNS, serverless. + ed25519 identity helpers. | `@number0/iroh` |
-| `@streamline-pulse/creeba-expo` | Mobile transport (Expo/React Native): native iroh via `iroh-ffi` (Swift/Kotlin), same ALPN + wire format as desktop. | native module |
-| `@streamline-pulse/creeba-ws` | WebSocket transport: reaches nodes across the internet through a plain relay, with an ed25519 handshake proving the node-id. | none |
-| `@streamline-pulse/creeba-oplog` | Portable op-log: hybrid logical clock, operation journal, LWW convergence. Persistence-agnostic. | none |
-| `@streamline-pulse/creeba-oplog-prisma` | Prisma binding for the op-log: transparent mutation capture (`$extends`), ready-made `OpStore` + `Projection`. | Prisma (peer) |
-| `@streamline-pulse/creeba-mesh` | Trust layer: node identity, self-contained membership certificates with revocation, local pairing. Verifies offline — no server, no CA. | none |
+| Package | What it does | Where it runs |
+| --- | --- | --- |
+| [`creeba-core`](#creeba-core) | Sends, receives, follows who is present | Everywhere |
+| [`creeba-iroh-mdns`](#creeba-iroh-mdns) | Links devices over the local network or the internet | Bun, Node |
+| [`creeba-ws`](#creeba-ws) | Links devices through your server | Everywhere |
+| [`creeba-oplog`](#creeba-oplog) | Keeps the journal and settles conflicts | Everywhere |
+| [`creeba-oplog-prisma`](#creeba-oplog-prisma) | Connects the journal to Prisma | Bun, Node |
+| [`creeba-mesh`](#creeba-mesh) | Checks cards and shares the journal between members | Everywhere |
+| [`creeba-expo`](#creeba-expo) | Links phones over the local network | iOS, Android |
 
-## Layered architecture
+All names start with `@streamline-pulse/`. The packages on npm carry the same version number: update them together. The list of changes is on [GitHub](https://github.com/streamline-pulse/creeba/releases).
 
-```
-Your app
-├── CreebaSync (creeba-core)          — portable, no native dependency
-│     └── SyncTransport  ← P2P network (pluggable)
-│           ├── IrohMdnsTransport  (creeba-iroh-mdns)  — Bun/desktop/server, LAN
-│           ├── IrohExpoTransport  (creeba-expo)       — mobile, same wire format
-│           └── WebSocketTransport (creeba-ws)         — across the internet
-├── Trust (creeba-mesh)               — optional: who is allowed in
-│     ├── NodeCrypto   ← ed25519 identity (pluggable; iroh's works as-is)
-│     └── MembershipCert + TrustAnchors  — offline verification, revocation
-└── OpLog (creeba-oplog)              — optional convergence layer (HLC + LWW)
-      ├── OpStore     ← journal persistence (pluggable)
-      └── Projection  ← domain-state writes (pluggable)
-            └── creeba-oplog-prisma   — a ready OpStore + Projection over Prisma
-```
+For Rust, see the [Rust guide](/guides/rust/).
 
-The layers are independent: use `creeba-core` alone to move payloads, add
-`creeba-oplog` when you need convergent state across nodes, and `creeba-mesh`
-when the nodes are not all yours.
+## creeba-core
 
-## Versioning & release
+| Name | Role |
+| --- | --- |
+| `CreebaSync` | A session: `start`, `send`, `broadcast`, `peers`, `setIdentity`, `on`, `destroy` |
+| `CompositeTransport` | Several transports in one |
+| `MemoryNetwork`, `MemoryTransport` | A network inside a program, for tests |
+| `encodeFrame`, `decodeFrame` | Turn a message into bytes and back |
+| `SyncTransport` | What a transport must provide |
 
-This is a Bun-workspace monorepo with a shared dependency catalog and coordinated
-versioning via [changesets](https://github.com/changesets/changesets). Internal
-deps use the `workspace:*` protocol (rewritten to the concrete version at
-publish). See the repository README for the build & publish flow.
+Guide: [Send and receive](/guides/core/).
+
+## creeba-iroh-mdns
+
+| Name | Role |
+| --- | --- |
+| `IrohMdnsTransport` | The transport |
+| `generateSecretKey`, `publicKeyOf` | Create the key of a device, find its identifier |
+| `sign`, `verify` | Sign a message, check a signature |
+
+Guide: [Transports](/guides/transport/).
+
+## creeba-ws
+
+| Name | Role |
+| --- | --- |
+| `WsClientTransport` | On the device: opens the link and opens it again if it drops |
+| `WsServerTransport` | On the server: `attach` receives each connection |
+
+Guide: [Through your server](/guides/transport/#through-your-server).
+
+## creeba-oplog
+
+| Name | Role |
+| --- | --- |
+| `OpLog` | The journal: `init`, `record`, `applyRemote` |
+| `OpStore`, `Projection` | What you write to use your own database |
+| `MemoryOpStore`, `MemoryProjection` | The same, in memory |
+| `replay` | Rebuilds the data from the journal |
+| `compact` | Separates the useful lines from the others |
+
+Guide: [The journal](/guides/oplog/).
+
+## creeba-oplog-prisma
+
+| Name | Role |
+| --- | --- |
+| `createOpLog` | Returns `client`, `oplog`, `store`, `projection`, `ready` and `onLocalOp` |
+| `PrismaOpStore`, `PrismaProjection` | The two pieces, on their own |
+
+Guide: [With Prisma](/guides/prisma/).
+
+## creeba-mesh
+
+| Name | Role |
+| --- | --- |
+| `MeshSync` | Admits members, shares the journal, catches up |
+| `signMembership`, `verifyMembership` | Sign a card, check it |
+| `randomCertId` | Gives a card a number, so you can withdraw it |
+| `encodeInvite`, `decodeInvite`, `confirmationCode` | Invite a new device |
+| `encryptSecret`, `decryptSecret`, `newSecretKey` | Hide a value in the journal |
+| `nobleCrypto` | Keys and signatures, everywhere |
+
+Guides: [Who may come in](/guides/mesh/) and [Add a device](/guides/pairing/).
+
+## creeba-expo
+
+| Name | Role |
+| --- | --- |
+| `IrohExpoTransport` | The transport for iOS and Android |
+
+It is not on npm yet. Guide: [Expo](/guides/expo/).
